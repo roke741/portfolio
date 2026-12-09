@@ -1,0 +1,10 @@
+---
+import { expos } from '@/data/expos';
+
+export function getStaticPaths() {
+  return expos.map(({ slug, html }) => ({ params: { slug }, props: { html } }));
+}
+
+const { html } = Astro.props;
+---
+<Fragment set:html={html} />

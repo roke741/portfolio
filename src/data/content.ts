@@ -103,6 +103,7 @@ export const header = {
     { label: 'Proyectos', href: '/#projects' },
     { label: 'Trayectoria', href: '/#journey' },
     { label: 'Blog', href: '/blog' },
+    { label: 'Universidad', href: '/uni' },
     { label: 'Contacto', href: '/#contact' }
   ] satisfies NavItem[]
 };

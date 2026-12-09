@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Aprende cómo se conectan las tablas de una base de datos relacional con el ejemplo de una biblioteca.">
+  <title>Bases de datos relacionales | Jhordie Roque</title>
+  <style>
+    /* ===========================================
+       FIXED 16:9 STAGE: MANDATORY BASE STYLES
+       Include this ENTIRE file in every presentation.
+       Slides are authored at 1920×1080 and scaled as a whole.
+       =========================================== */
+
+    /* 1. Lock the browser viewport */
+    html,
+    body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: var(--stage-bg, #000);
+    }
+
+    /* 2. Full-window deck viewport */
+    .deck-viewport {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        background: var(--stage-bg, #000);
+    }
+
+    /* 3. Fixed 16:9 design canvas.
+       JavaScript sets transform: translate(...) scale(...). */
+    .deck-stage {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        transform-origin: 0 0;
+        background: var(--slide-bg, #fff);
+    }
+
+    /* 4. Slides stack inside the fixed stage.
+       Content must be laid out at 1920×1080, not reflowed per device. */
+    .slide {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        display: block;
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+        background: var(--slide-bg, #fff);
+    }
+
+    .slide.active,
+    .slide.visible {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+        z-index: 1;
+    }
+
+    /* 5. Keep media inside authored slide bounds */
+    img,
+    video,
+    canvas,
+    svg {
+        max-width: 100%;
+        max-height: 100%;
+    }
+
+    /* 6. Presentation chrome stays outside the slide design system */
+    .deck-controls {
+        position: fixed;
+        left: 50%;
+        bottom: 22px;
+        transform: translateX(-50%);
+        z-index: 1000;
+    }
+
+    /* 7. Print one fixed-size slide per page */
+    @media print {
+        html,
+        body {
+            width: 1920px;
+            height: auto;
+            overflow: visible;
+            background: #fff;
+        }
+
+        .deck-viewport {
+            position: static;
+            overflow: visible;
+            background: #fff;
+        }
+
+        .deck-stage {
+            position: static;
+            width: auto;
+            height: auto;
+            transform: none !important;
+            background: none;
+        }
+
+        .slide {
+            position: relative;
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            pointer-events: auto !important;
+            width: 1920px;
+            height: 1080px;
+            break-after: page;
+            page-break-after: always;
+        }
+
+        .slide:last-child {
+            break-after: auto;
+            page-break-after: auto;
+        }
+
+        .deck-controls {
+            display: none !important;
+        }
+    }
+
+    /* 8. Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+
+    :root {
+      --stage-bg: #0b2020;
+      --slide-bg: #f7f1e4;
+      --ink: #102e2c;
+      --muted: #375552;
+      --teal: #176459;
+      --rule: #babbab;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      color: var(--ink);
+      font-family: "Trebuchet MS", sans-serif;
+    }
+
+    .deck-viewport { bottom: 76px; }
+
+    .slide {
+      display: flex;
+      flex-direction: column;
+      padding: 85px 110px 78px;
+    }
+
+    .slide header, .slide footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font: 26px/1.2 ui-monospace, monospace;
+    }
+
+    .slide header {
+      border-top: 3px solid var(--ink);
+      padding-top: 23px;
+    }
+
+    .slide footer {
+      margin-top: auto;
+      padding-top: 20px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .slide-content { margin-block: 72px 52px; }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 100px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .slide h1, .slide h2, .slide h3 {
+      font-family: Georgia, serif;
+      font-weight: 400;
+      letter-spacing: -.035em;
+      margin: 0;
+    }
+
+    .slide h1 { font-size: 150px; line-height: .94; }
+    .slide h2 { font-size: 103px; line-height: .99; }
+    .slide h3 { font-size: 57px; line-height: 1.06; }
+    .slide em { color: var(--teal); font-style: normal; }
+
+    .slide p {
+      font-size: 43px;
+      line-height: 1.33;
+      margin: 30px 0 0;
+    }
+
+    .slide code { font-size: .86em; }
+
+    .cover {
+      --ink: #f7f1e4;
+      --muted: #c2d8cd;
+      --teal: #b1dc9c;
+      --rule: #567771;
+      --slide-bg: #133b36;
+      color: var(--ink);
+    }
+
+    .schema {
+      margin: 0;
+      display: grid;
+      grid-template-columns: 1fr 92px 1fr;
+      align-items: center;
+      font: 26px/1.3 ui-monospace, monospace;
+    }
+
+    .schema-box { border: 2px solid var(--rule); }
+    .schema-box span { display: block; padding: 20px; }
+    .schema-box span:first-child { border-bottom: 2px solid var(--rule); }
+    .schema-key { color: var(--teal); }
+    .schema-line { height: 2px; background: var(--teal); }
+
+    .columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      margin-top: 58px;
+      align-items: start;
+    }
+
+    .example, .definition {
+      padding: 40px;
+      background: #ebe9db;
+      border: 1px solid var(--rule);
+    }
+
+    .example p, .definition p { font-size: 36px; }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      text-align: left;
+      font-size: 32px;
+    }
+
+    caption {
+      text-align: left;
+      font: 48px/1.1 Georgia, serif;
+      padding-bottom: 20px;
+    }
+
+    th, td { padding: 16px 22px; border-bottom: 1px solid var(--rule); }
+    th { background: #dce7d7; color: var(--ink); font: 29px/1.2 ui-monospace, monospace; }
+
+    .sql {
+      margin: 0;
+      padding: 34px 40px;
+      white-space: pre-wrap;
+      background: #133b36;
+      color: #f7f1e4;
+      font: 34px/1.58 ui-monospace, monospace;
+    }
+
+    .sql b { color: #b1dc9c; }
+    .summary { margin: 56px 0 0; padding-left: 52px; font-size: 43px; line-height: 1.6; }
+
+    .deck-controls {
+      position: fixed;
+      inset: auto 0 0;
+      transform: none;
+      min-height: 76px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      background: var(--stage-bg);
+      color: #f7f1e4;
+      font-size: 15px;
+    }
+
+    .deck-controls > div { display: flex; align-items: center; gap: 8px; }
+    .deck-controls [hidden] { display: none; }
+
+    .deck-controls :is(a, button) {
+      display: inline-grid;
+      place-items: center;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 10px;
+      border: 1px solid #688782;
+      border-radius: 8px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .deck-controls :is(a, button):hover { background: #25453e; }
+    .deck-controls :is(a, button):focus-visible { outline: 2px solid #b1dc9c; outline-offset: 2px; }
+    .deck-controls [aria-disabled="true"] { opacity: .52; cursor: default; }
+    .deck-controls svg { width: 20px; height: 20px; }
+    .deck-controls .count { min-width: 46px; text-align: center; font-variant-numeric: tabular-nums; }
+
+    @media (max-width: 400px) {
+      .deck-controls { display: grid; grid-template-columns: 1fr auto; }
+      .deck-controls > a { justify-self: start; }
+      .deck-controls > div:nth-child(2) { grid-row: 2; grid-column: 1 / -1; justify-self: center; }
+    }
+
+    .assistive {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      border: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .slide.active .slide-content { animation: enter 230ms ease-out both; }
+      @keyframes enter { from { opacity: .55; transform: translateY(12px); } }
+    }
+
+    @page { size: 20in 11.25in; margin: 0; }
+
+    @media print {
+      html { print-color-adjust: exact; }
+      .slide { display: flex !important; animation: none; }
+      .slide.active .slide-content { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-viewport">
+    <main class="deck-stage" id="diapositivas" aria-label="Diapositivas">
+      <section class="slide cover active">
+        <header><span>Introducción a SQL</span><span>Jhordie Roque</span></header>
+        <div class="slide-content split">
+          <div>
+            <h1>Bases de datos <em>relacionales</em></h1>
+            <p>Cómo conectar los datos de una biblioteca.</p>
+          </div>
+          <figure class="schema" aria-label="La columna libro_id de préstamos apunta al id de libros">
+            <div class="schema-box"><span>libros</span><span class="schema-key">id</span><span>titulo</span></div>
+            <span class="schema-line" aria-hidden="true"></span>
+            <div class="schema-box"><span>prestamos</span><span class="schema-key">libro_id</span><span>lector</span></div>
+          </figure>
+        </div>
+        <footer><span>Tablas, claves y consultas</span><span>01</span></footer>
+      </section>
+
+      <section class="slide">
+        <header><span>El problema</span></header>
+        <div class="slide-content split">
+          <div>
+            <h2>¿Qué libros tomó <em>prestados</em> Ana?</h2>
+            <p>La biblioteca guarda el catálogo y registra cada préstamo. Para responder, necesitamos datos de ambos registros.</p>
+          </div>
+          <div class="example">
+            <h3>Un mismo libro, varios préstamos</h3>
+            <p>Guardamos el título una sola vez. Cada préstamo apunta al libro con su identificador.</p>
+          </div>
+        </div>
+        <footer><span>Biblioteca</span><span>02</span></footer>
+      </section>
+
+      <section class="slide">
+        <header><span>Tablas</span></header>
+        <div class="slide-content">
+          <h2>Cada tabla guarda un tipo de <em>registro</em></h2>
+          <div class="columns">
+            <table>
+              <caption>Libros</caption>
+              <thead><tr><th scope="col">id</th><th scope="col">titulo</th></tr></thead>
+              <tbody><tr><td>7</td><td>La ciudad y los perros</td></tr><tr><td>9</td><td>El principito</td></tr></tbody>
+            </table>
+            <table>
+              <caption>Préstamos</caption>
+              <thead><tr><th scope="col">id</th><th scope="col">libro_id</th><th scope="col">lector</th></tr></thead>
+              <tbody><tr><td>21</td><td>7</td><td>Ana</td></tr><tr><td>22</td><td>9</td><td>Luis</td></tr><tr><td>23</td><td>9</td><td>Ana</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <footer><span>Las filas son registros y las columnas son sus atributos.</span><span>03</span></footer>
+      </section>
+
+      <section class="slide">
+        <header><span>Claves</span></header>
+        <div class="slide-content">
+          <h2>Una clave identifica.<br>La otra <em>conecta</em>.</h2>
+          <div class="columns">
+            <div class="definition">
+              <h3>Clave primaria</h3>
+              <p><code>libros.id</code> identifica a cada libro de forma única. El <code>9</code> corresponde a <cite>El principito</cite>.</p>
+            </div>
+            <div class="definition">
+              <h3>Clave foránea</h3>
+              <p><code>prestamos.libro_id</code> hace referencia a ese identificador. Varios préstamos pueden indicar el mismo libro.</p>
+            </div>
+          </div>
+        </div>
+        <footer><span>Un libro puede tener muchos préstamos.</span><span>04</span></footer>
+      </section>
+
+      <section class="slide">
+        <header><span>SQL</span></header>
+        <div class="slide-content">
+          <h2>Combina las filas con <em>JOIN</em></h2>
+          <div class="columns">
+            <pre class="sql"><code><b>SELECT</b> l.titulo
+<b>FROM</b> prestamos p
+<b>JOIN</b> libros l
+  <b>ON</b> l.id = p.libro_id
+<b>WHERE</b> p.lector = 'Ana';</code></pre>
+            <table>
+              <caption>Resultado</caption>
+              <thead><tr><th scope="col">titulo</th></tr></thead>
+              <tbody><tr><td>La ciudad y los perros</td></tr><tr><td>El principito</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <footer><span><code>ON</code> indica qué columnas deben coincidir. <code>WHERE</code> filtra por lectora.</span><span>05</span></footer>
+      </section>
+
+      <section class="slide cover">
+        <header><span>Resumen</span></header>
+        <div class="slide-content">
+          <h2>De una pregunta<br>a una <em>consulta</em></h2>
+          <ol class="summary">
+            <li>Identifica las tablas que tienen la información.</li>
+            <li>Relaciona los registros mediante sus claves.</li>
+            <li>Filtra los datos que responden a la pregunta.</li>
+          </ol>
+        </div>
+        <footer><span>Bases de datos relacionales</span><span>06</span></footer>
+      </section>
+    </main>
+  </div>
+
+  <nav class="deck-controls" aria-label="Controles de la presentación">
+    <a href="/uni" aria-label="Volver a Universidad">Universidad</a>
+    <div>
+      <button type="button" id="anterior" aria-label="Diapositiva anterior" aria-controls="diapositivas" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <span class="count" id="contador" aria-hidden="true"></span>
+      <button type="button" id="siguiente" aria-label="Diapositiva siguiente" aria-controls="diapositivas" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+      <span class="assistive" id="estado" role="status"></span>
+    </div>
+    <div>
+      <a href="/expo/bases-de-datos.pdf" download aria-label="Descargar PDF">PDF</a>
+      <button type="button" id="pantalla" aria-label="Pantalla completa" title="Pantalla completa" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg>
+      </button>
+    </div>
+  </nav>
+  <noscript>
+    <style>
+      .deck-viewport { display: none; }
+      @media print { .deck-viewport { display: block; } }
+    </style>
+    <p style="margin: 24px; color: #f7f1e4;">Activa JavaScript para presentar o descarga el PDF.</p>
+  </noscript>
+  <script>
+    const stage = document.querySelector('.deck-stage');
+    const viewport = document.querySelector('.deck-viewport');
+    const controls = document.querySelector('.deck-controls');
+    const slides = [...document.querySelectorAll('.slide')];
+    const previous = document.querySelector('#anterior');
+    const next = document.querySelector('#siguiente');
+    const count = document.querySelector('#contador');
+    const status = document.querySelector('#estado');
+    const fullscreen = document.querySelector('#pantalla');
+    let current = 0;
+
+    // Scale the whole slide so the projector and phone see the same composition.
+    function fitStage() {
+      viewport.style.bottom = `${controls.offsetHeight}px`;
+      const { clientWidth: width, clientHeight: height } = viewport;
+      const scale = Math.min(width / stage.offsetWidth, height / stage.offsetHeight);
+      const left = (width - stage.offsetWidth * scale) / 2;
+      const top = (height - stage.offsetHeight * scale) / 2;
+      stage.style.transform = `translate(${left}px, ${top}px) scale(${scale})`;
+    }
+
+    function show(index) {
+      slides[current].classList.remove('active');
+      current = Math.max(0, Math.min(slides.length - 1, index));
+      const slide = slides[current];
+      slide.classList.add('active');
+      count.textContent = `${current + 1} / ${slides.length}`;
+      const heading = slide.querySelector('h1, h2').innerText.replace(/\s+/g, ' ');
+      status.textContent = `Diapositiva ${current + 1} de ${slides.length}. ${heading}`;
+      previous.setAttribute('aria-disabled', String(current === 0));
+      next.setAttribute('aria-disabled', String(current === slides.length - 1));
+    }
+
+    previous.hidden = false;
+    next.hidden = false;
+    previous.addEventListener('click', () => { if (current > 0) show(current - 1); });
+    next.addEventListener('click', () => { if (current < slides.length - 1) show(current + 1); });
+
+    const shortcuts = {
+      ArrowLeft: () => current - 1,
+      ArrowRight: () => current + 1,
+      PageUp: () => current - 1,
+      PageDown: () => current + 1,
+      Home: () => 0,
+      End: () => slides.length - 1,
+    };
+
+    document.addEventListener('keydown', (event) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (!Object.hasOwn(shortcuts, event.key)) return;
+      event.preventDefault();
+      const index = shortcuts[event.key]();
+      if (index >= 0 && index < slides.length && index !== current) show(index);
+    });
+
+    if (document.fullscreenEnabled && document.documentElement.requestFullscreen) {
+      fullscreen.hidden = false;
+      fullscreen.addEventListener('click', async () => {
+        try {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          else await document.documentElement.requestFullscreen();
+        } catch {
+          status.textContent = 'El navegador no pudo activar la pantalla completa.';
+        }
+      });
+      document.addEventListener('fullscreenchange', () => {
+        const label = document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa';
+        fullscreen.setAttribute('aria-label', label);
+        fullscreen.title = label;
+      });
+    }
+
+    window.addEventListener('resize', fitStage);
+    show(0);
+    fitStage();
+  </script>
+</body>
+</html>
