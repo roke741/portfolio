@@ -107,7 +107,8 @@ export const StarsBackground: React.FC<StarBackgroundProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animationFrameId: number;
+    const hasTwinklingStars = stars.some((star) => star.twinkleSpeed !== null);
+    let animationFrameId: number | undefined;
 
     const render = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -124,18 +125,19 @@ export const StarsBackground: React.FC<StarBackgroundProps> = ({
         }
       });
 
-      animationFrameId = requestAnimationFrame(render);
+      if (hasTwinklingStars) animationFrameId = requestAnimationFrame(render);
     };
 
     render();
 
     return () => {
-      cancelAnimationFrame(animationFrameId);
+      if (animationFrameId !== undefined) cancelAnimationFrame(animationFrameId);
     };
   }, [stars]);
 
   return (
     <canvas
+      aria-hidden="true"
       ref={canvasRef}
       className={cn('h-full w-full absolute inset-0 pointer-events-none', className)}
     />

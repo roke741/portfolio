@@ -172,25 +172,8 @@ section:not(.hero)::before {
 }
 
 
-/* ── Hero: scroll indicator ── */
-.hero-scroll-line {
-  will-change: transform;
-}
-
-
-/* ── Estado inicial de las entradas animadas ──
-   Solo aplica con html.js-anim (ver MainLayout). Sin JS, o si GSAP falla,
-   el contenido queda visible. */
-.js-anim [data-hero-el] {
-  opacity: 0;
-}
-
-/* ── Reduced-motion: disable all GSAP-managed transforms ── */
 @media (prefers-reduced-motion: reduce) {
-  [data-hero-el],
-  .hero-scroll-indicator {
-    opacity: 1 !important;
-    transform: none !important;
-    filter: none !important;
+  html {
+    scroll-behavior: auto !important;
   }
 }

@@ -75,18 +75,6 @@ const structuredData = {
       rel="stylesheet"
     />
     <title>{seo.title}</title>
-    <script is:inline>
-      // El contenido es visible por defecto; solo se oculta para animarlo si hay JS y movimiento permitido.
-      // Si los scripts de GSAP no arrancan en 2.5 s, se quita la clase y todo se muestra.
-      (function () {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        var root = document.documentElement;
-        root.classList.add('js-anim');
-        setTimeout(function () {
-          if (!window.__animReady) root.classList.remove('js-anim');
-        }, 2500);
-      })();
-    </script>
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)}></script>
   </head>
   <body>

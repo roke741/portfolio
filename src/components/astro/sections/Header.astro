@@ -23,12 +23,12 @@ const contactItem = navItems.find((item) => item.href.endsWith('#contact'));
   <div class="page-container flex h-16 items-center justify-between gap-6 md:h-18">
     <a
       href="/"
-      class="rounded-md text-[16px] font-bold tracking-[-0.02em] text-foreground no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+      class="shrink-0 rounded-md text-[16px] font-bold tracking-[-0.02em] text-foreground no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
     >
       {brand}
     </a>
 
-    <nav class="hidden items-center gap-8 md:flex" aria-label="Navegación principal">
+    <nav class="hidden items-center gap-8 lg:flex" aria-label="Navegación principal">
       <ul class="m-0 flex list-none items-center gap-7 p-0">
         {links.map((item) => (
           <li>
@@ -47,7 +47,7 @@ const contactItem = navItems.find((item) => item.href.endsWith('#contact'));
     </nav>
 
     <button
-      class="btn-icon md:hidden"
+      class="btn-icon lg:hidden"
       type="button"
       aria-label="Abrir menú"
       aria-expanded="false"
@@ -61,7 +61,7 @@ const contactItem = navItems.find((item) => item.href.endsWith('#contact'));
     </button>
   </div>
 
-  <div id="mobile-menu" class="mobile-menu md:hidden" data-nav-menu hidden>
+  <div id="mobile-menu" class="mobile-menu lg:hidden" data-nav-menu hidden>
     <div class="page-container pb-6">
       <ul class="rows">
         {navItems.map((item) => (
@@ -101,6 +101,12 @@ const contactItem = navItems.find((item) => item.href.endsWith('#contact'));
   .is-open .nav-icon-close {
     display: inline;
   }
+
+  .mobile-menu {
+    max-height: calc(100dvh - 4.5rem);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
 </style>
 
 <script>
@@ -131,7 +137,7 @@ const contactItem = navItems.find((item) => item.href.endsWith('#contact'));
     document.addEventListener('click', (e) => {
       if (!menu.hidden && !header.contains(e.target as Node)) setOpen(false);
     });
-    window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => {
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => {
       if (e.matches) setOpen(false);
     });
   }

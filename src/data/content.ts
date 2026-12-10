@@ -19,6 +19,7 @@ export interface NavItem {
 
 export interface HeroContent {
   headingLine1: string;
+  role: string;
   subtitle: string;
   ctaPrimary: { label: string; href: string };
   ctaSecondary: { label: string; href: string };
@@ -61,12 +62,20 @@ export interface JourneyItem {
   tags: string[];
 }
 
+interface EducationItem {
+  period: string;
+  title: string;
+  organization: string;
+  summary: string;
+  issuedAt?: string;
+}
+
 export interface JourneyContent {
   title: string;
   experienceTitle: string;
   educationTitle: string;
   experience: JourneyItem[];
-  education: JourneyItem[];
+  education: EducationItem[];
 }
 
 export interface FooterContent {
@@ -81,7 +90,7 @@ export interface FooterContent {
 export const seo: SeoMetadata = {
   title: 'Jhordie Roque | Desarrollador Full Stack',
   description:
-    'Portafolio de Jhordie Roque. Desarrollo aplicaciones web y APIs escalables con foco en experiencia de usuario, rendimiento y valor de negocio.',
+    'Portafolio de Jhordie Roque, desarrollador full stack. Sistemas de ventas e inventario, desarrollo de ERP e integraciones con SUNAT.',
   siteName: 'Portafolio Jhordie Roque',
   canonical: 'https://jhordie.me',
   keywords: ['Portafolio', 'Desarrollador Full Stack', 'Frontend', 'Backend', 'Laravel', 'NextJS', 'Astro', 'NuxtJS', 'Spring Boot'],
@@ -99,9 +108,10 @@ export const seo: SeoMetadata = {
 export const header = {
   brand: 'Jhordie Roque',
   navItems: [
-    { label: 'Habilidades', href: '/#skills' },
     { label: 'Proyectos', href: '/#projects' },
     { label: 'Trayectoria', href: '/#journey' },
+    { label: 'Formación', href: '/#formation' },
+    { label: 'Habilidades', href: '/#skills' },
     { label: 'Blog', href: '/blog' },
     { label: 'Universidad', href: '/uni' },
     { label: 'Contacto', href: '/#contact' }
@@ -109,9 +119,10 @@ export const header = {
 };
 
 export const hero: HeroContent = {
-  headingLine1: 'Hola, soy Jhordie',
+  headingLine1: 'Jhordie Roque',
+  role: 'Sistemas que conectan ventas y datos.',
   subtitle:
-    'Orientado a resultados. Diseño y construyo productos web completos — desde la interfaz hasta la API — con foco en rendimiento, escalabilidad y código que otros puedan mantener.',
+    'Soy desarrollador full stack. Trabajo en facturación, inventario e integraciones con servicios como SUNAT.',
   ctaPrimary: { label: 'Ver proyectos', href: '#projects' },
   ctaSecondary: { label: 'Descargar CV', href: '/assets/CV-JORDIE-ROQUE-PROGRAMADOR-2026.pdf' },
   videoSrc: '/assets/space_nebula_loop_animation.mp4'
@@ -134,81 +145,97 @@ export const journey: JourneyContent = {
       title: 'Desarrollador Full Stack',
       organization: 'Compuusa',
       summary:
-        'Diseño e implementación de un ERP, incluyendo interfaces de usuario, APIs y automatizaciones para optimizar procesos administrativos y comerciales.',
-      tags: ['NextJS', 'Laravel', 'PostgreSQL', 'Docker', 'Java']
+        'Desarrollo interfaces, APIs y automatizaciones para los procesos administrativos y comerciales de un ERP.',
+      tags: ['Next.js', 'Laravel', 'PostgreSQL', 'Docker', 'Java']
     },
     {
       period: '2023 — 2024',
       title: 'Desarrollo de productos académicos',
       organization: 'B4nvest',
       summary:
-        'Desarrollo de un sistema de suscripciones y plataforma educativa con visualizaciones de datos financieros avanzadas y dashboards interactivos.',
-      tags: ['NuxtJs', 'TypeScript', 'Laravel', 'MySQL']
+        'Desarrollé un sistema de suscripciones y una plataforma educativa con paneles interactivos para visualizar datos financieros.',
+      tags: ['Nuxt', 'TypeScript', 'Laravel', 'MySQL']
     },
     {
       period: '2022 — 2023',
       title: 'Desarrollador Freelance',
       organization: 'Freelance',
       summary:
-        'Ejecución de proyectos web end-to-end para clientes independientes: arquitectura, desarrollo, integraciones y entrega. Trabajo con stacks variados según la necesidad de cada producto.',
-      tags: ['NextJS', 'Tailwind CSS', 'JavaScript', 'ReactJS', 'NodeJS', 'Python', 'Java']
+        'Construí aplicaciones web para clientes independientes, desde el diseño de la arquitectura hasta las integraciones y la entrega.',
+      tags: ['Next.js', 'Tailwind CSS', 'JavaScript', 'React', 'Node.js', 'Python', 'Java']
     }
   ],
   education: [
     {
-      period: 'Base académica',
+      period: 'Mar. de 2023 — Actualidad',
       title: 'Ingeniería de Sistemas e Informática',
       organization: 'Universidad Tecnológica del Perú',
       summary:
-        'Formación académica en ingeniería de sistemas e informática con énfasis en desarrollo de software, arquitectura de sistemas y fundamentos teóricos.',  
-      tags: ['Ingeniería de Sistemas', 'Desarrollo de Software', 'Arquitectura de Sistemas']
+        'Formación en desarrollo de software y arquitectura de sistemas. Pertenezco al tercio superior.'
     },
     {
-      period: 'Formación continua',
-      title: 'Especialización en desarrollo web',
+      period: 'Feb. — Oct. de 2024',
+      title: 'Programación Web Full Stack',
+      organization: 'Egg Live',
+      summary: 'Curso de casi un año con formación en React y Spring Boot.',
+      issuedAt: '2024-12'
+    },
+    {
+      period: 'Oct. de 2022 — Feb. de 2023',
+      title: 'Desarrollo Web Full Stack',
       organization: 'Certus',
       summary:
-        'Aprendizaje continuo mediante construcción de productos reales, arquitectura de software y aplicación de buenas prácticas de UX/UI.',
-      tags: ['Frontend', 'Backend', 'DevOps']
+        'Cursé el programa con la Beca Bicentenario del Ministerio de Trabajo y Promoción del Empleo.'
     },
     {
-      period: 'Base académica',
+      period: 'Mar. de 2019 — Nov. de 2021',
       title: 'Computación e Informática',
       organization: 'Honorio Delgado Espinoza',
       summary:
-        'Fortalecimiento de lógica de programación, estructuras de datos y diseño de soluciones para problemas reales.',
-      tags: ['Estructuras de Datos', 'Algoritmos', 'Arquitectura']
+        'Egresé en el tercio superior, con formación en lógica de programación y estructuras de datos.'
     }
   ]
 };
 
 export const skillColumns: SkillCard[][] = [
   [
-    { title: 'Lenguajes', content: 'PHP · Python · Typescript · Javascript · Java · SQL' },
+    { title: 'Lenguajes', content: 'PHP · Python · TypeScript · JavaScript · Java · SQL' },
     { title: 'Bases de datos', content: 'PostgreSQL · MySQL · MongoDB' },
     { title: 'DevOps', content: 'Linux · Docker · VPS · GitHub Actions' }
   ],
   [
     { title: 'Herramientas', content: 'VS Code · IntelliJ · Cursor · Git · GitHub · Postman · Figma · LLM' },
-    { title: 'Frameworks', content: 'Laravel · React · NextJS · Astro · Spring Boot · NuxtJS' }
+    { title: 'Frameworks', content: 'Laravel · React · Next.js · Astro · Spring Boot · Nuxt' }
   ]
 ];
 
 export const projects: ProjectItem[] = [
   {
-    title: 'Facturación Electrónica',
+    image: '/assets/peruzon.png',
+    title: 'Peruzon',
     featured: true,
-    documentLabel: 'Factura electrónica',
-    description:
-      'Sistema para emisión y validación de comprobantes electrónicos, orientado a cumplimiento SUNAT, trazabilidad y reducción de trabajo manual.',
+    description: 'Reúne la gestión de productos, clientes, proveedores y facturas. Está hecho con PHP, MySQL y Bootstrap.',
+    githubUrl: 'https://github.com/roke741/Peruzon'
+  },
+  {
+    image: '/assets/Factugo.png',
+    title: 'FactuGo',
+    featured: true,
+    description: 'Sistema de ventas desarrollado en Java con MySQL.',
+    githubUrl: 'https://github.com/roke741/FACTUGO'
+  },
+  {
+    title: 'Laravel SIRE SUNAT',
+    featured: true,
+    documentLabel: 'Registros de compras y ventas',
+    description: 'Paquete de Laravel para consultar los registros de compras y ventas del SIRE de SUNAT.',
     githubUrl: 'https://github.com/roke741/laravel-sire-sunat'
   },
   {
     title: 'Guías Electrónicas',
     featured: true,
     documentLabel: 'Guía de remisión',
-    description:
-      'Módulo para gestión de guías de remisión electrónicas con control de despacho, validación documental y flujo administrativo centralizado.',
+    description: 'Módulo para gestionar guías de remisión electrónicas, validar documentos y llevar el control de los despachos.',
     githubUrl: 'https://github.com/roke741/guias-sunat'
   },
   {
@@ -220,13 +247,6 @@ export const projects: ProjectItem[] = [
     title: 'Clone Egg',
     description: 'Réplica funcional de plataforma educativa centrada en flujo real de usuario, navegación clara y consistencia visual.',
     githubUrl: 'https://github.com/roke741/clone-egg'
-  },
-  {
-    image: '/assets/peruzon.png',
-    title: 'Peruzon',
-    featured: true,
-    description: 'Sistema de facturación e inventario con gestión de productos, ventas y stock para operación comercial diaria.',
-    githubUrl: 'https://github.com/roke741/Peruzon'
   },
   {
     image: '/assets/bot_r.png',
@@ -242,13 +262,6 @@ export const projects: ProjectItem[] = [
     githubUrl: 'https://github.com/jorgeayaladev/Sneakers'
   },
   {
-    image: '/assets/Factugo.png',
-    title: 'FactuGo',
-    featured: true,
-    description: 'Sistema de ventas y facturación desarrollado en Java y MySQL para gestión comercial de punta a punta.',
-    githubUrl: 'https://github.com/roke741/FACTUGO'
-  },
-  {
     image: '/assets/Telco.png',
     title: 'Telco Telefonia',
     description:
@@ -262,7 +275,7 @@ export const contact: ContactContent = {
   emailLabel: 'Correo electrónico',
   messageLabel: 'Mensaje',
   messagePlaceholder: 'Cuéntame brevemente sobre tu proyecto o necesidad',
-  submitLabel: 'Enviar'
+  submitLabel: 'Enviar mensaje'
 };
 
 export const footer: FooterContent = {

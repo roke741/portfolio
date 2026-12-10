@@ -1,4 +1,5 @@
 ---
+import { ArrowLeft, ArrowRight, ArrowUpRight } from '@lucide/astro';
 import type { ProjectItem } from '@/data/content';
 import DocSchematic from '@/components/astro/ui/DocSchematic.astro';
 import SectionTitle from '@/components/astro/ui/SectionTitle.astro';
@@ -9,287 +10,259 @@ interface Props {
 }
 
 const { title, projects } = Astro.props;
-
-const featured = projects.filter((p) => p.featured);
-const others = projects.filter((p) => !p.featured);
+const featured = projects.filter((project) => project.featured);
+const others = projects.filter((project) => !project.featured);
 ---
 
 <section id="projects">
-  <div class="page-container pt-(--space-section-y) max-md:pt-(--space-section-y-mobile)">
-    <SectionTitle text={title} />
-  </div>
+  <div class="page-container section-shell">
+    <div class="project-gallery" data-project-gallery aria-label="Proyectos destacados" role="region" aria-roledescription="galería">
+      <header class="gallery-header">
+        <div><SectionTitle text={title} /></div>
+        <div class="gallery-controls" data-gallery-controls hidden>
+          <span class="gallery-count" data-gallery-count aria-hidden="true"></span>
+          <button type="button" class="btn-icon" aria-label="Proyecto anterior" aria-controls="featured-projects" data-gallery-previous>
+            <ArrowLeft size={19} aria-hidden="true" />
+          </button>
+          <button type="button" class="btn-icon" aria-label="Proyecto siguiente" aria-controls="featured-projects" data-gallery-next>
+            <ArrowRight size={19} aria-hidden="true" />
+          </button>
+        </div>
+      </header>
 
-  <!--
-    Recorrido de proyectos destacados.
-    Por defecto (sin JS, móvil o movimiento reducido) es una lista apilada.
-    En escritorio el script añade .is-pinned: la escena queda fija y el scroll pasa de un proyecto a otro.
-  -->
-  <div
-    class="showcase"
-    data-showcase
-    style={`--slides:${featured.length}`}
-  >
-    <div class="showcase__stage">
-      <div class="page-container showcase__slides">
-        {featured.map((project, i) => (
-          <article
-            class="showcase__slide group relative grid items-center gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-14"
-            data-slide
-            data-index={i}
-          >
-            <div class="showcase__text order-2 flex flex-col gap-4 md:order-1" data-slide-text>
-              <h3 class="m-0 text-[clamp(28px,3.4vw,44px)] leading-[1.08] font-semibold tracking-[-0.03em] text-foreground">
-                {project.githubUrl ? (
+      <div class="gallery-viewport">
+        <div id="featured-projects" class="gallery-track" tabindex="0" role="group" aria-label="Lista horizontal de proyectos">
+          {featured.map((project, index) => (
+            <article class="project-slide surface" data-project-slide role="group" aria-roledescription="proyecto" aria-label={(index + 1) + ' de ' + featured.length}>
+              <div class="slide-visual">
+                {project.image ? (
+                  <img
+                    src={project.image}
+                    alt={'Captura de ' + project.title}
+                    width="1310"
+                    height="940"
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-contain"
+                  />
+                ) : (
+                  <DocSchematic label={project.documentLabel ?? project.title} />
+                )}
+              </div>
+              <div class="slide-copy">
+                <h3>{project.title}</h3>
+                <p>{project.description}</p>
+                {project.githubUrl && (
                   <a
                     href={project.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+                    aria-label={'Ver código de ' + project.title + ' en GitHub'}
+                    class="link-arrow min-h-11"
                   >
-                    {project.title}
+                    Ver código en GitHub <ArrowUpRight size={16} aria-hidden="true" />
                   </a>
-                ) : (
-                  project.title
                 )}
-              </h3>
-              <p class="t-lead">
-                {project.description}
-              </p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+      <p class="sr-only" role="status" data-gallery-status></p>
+    </div>
+
+    {others.length > 0 && (
+      <div class="mt-14 md:mt-20">
+        <h3 class="t-sub">Otros proyectos</h3>
+        <ul class="rows mt-4" role="list">
+          {others.map((project) => (
+            <li class="grid min-w-0 gap-2 md:grid-cols-[minmax(10rem,1fr)_minmax(0,2fr)_5.5rem] md:items-baseline md:gap-6" data-other-project>
+              <h4 class="t-sub">
+                {project.title}
+                {project.team && <span class="chip ml-2 align-middle">En equipo</span>}
+              </h4>
+              <p class="m-0 text-[15px] leading-relaxed text-white/75">{project.description}</p>
               {project.githubUrl && (
                 <a
                   href={project.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  tabindex="-1"
-                  aria-hidden="true"
-                  class="link-arrow mt-1"
+                  aria-label={'Ver código de ' + project.title + ' en GitHub'}
+                  class="link-arrow min-h-11 md:justify-self-end"
                 >
-                  Ver código en GitHub
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25">
-                    <path d="M7 17L17 7M17 7H7M17 7v10" />
-                  </svg>
+                  GitHub <ArrowUpRight size={14} aria-hidden="true" />
                 </a>
-              )}
-            </div>
-
-            <div
-              class="showcase__media surface relative order-1 aspect-[16/10] overflow-hidden md:order-2"
-              data-slide-media
-            >
-              {project.image ? (
-                <img
-                  src={project.image}
-                  alt={`Captura de ${project.title}`}
-                  loading="lazy"
-                  decoding="async"
-                  onerror="this.onerror=null;this.src='/assets/project-placeholder.svg';"
-                  class="h-full w-full object-cover object-top"
-                />
-              ) : (
-                <DocSchematic label={project.documentLabel ?? project.title} />
-              )}
-            </div>
-          </article>
-        ))}
-      </div>
-
-      <ol class="showcase__progress m-0 list-none p-0" aria-hidden="true">
-        {featured.map((project, i) => (
-          <li data-progress={i}><span>{project.title}</span></li>
-        ))}
-      </ol>
-    </div>
-  </div>
-
-  {others.length > 0 && (
-    <div class="page-container pb-(--space-section-y) max-md:pb-(--space-section-y-mobile)">
-      <div>
-        <h3 class="t-sub">Otros proyectos</h3>
-        <ul class="rows mt-5">
-          {others.map((project) => (
-            <li class="group relative grid gap-1 transition-colors duration-200 has-[a:hover]:bg-white/[0.02] md:grid-cols-[14rem_1fr_auto] md:items-baseline md:gap-6">
-              <span class="t-sub text-[16px]">
-                {project.githubUrl ? (
-                  <a
-                    href={project.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="rounded-sm after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
-                  >
-                    {project.title}
-                  </a>
-                ) : (
-                  project.title
-                )}
-                {project.team && <span class="chip ml-2 align-middle">En equipo</span>}
-              </span>
-              <span class="text-[15px] leading-[1.65] text-white/70">{project.description}</span>
-              {project.githubUrl && (
-                <span class="link-arrow group-has-[a:hover]:text-foreground" aria-hidden="true">
-                  GitHub
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25">
-                    <path d="M7 17L17 7M17 7H7M17 7v10" />
-                  </svg>
-                </span>
               )}
             </li>
           ))}
         </ul>
       </div>
-    </div>
-  )}
+    )}
+  </div>
 </section>
 
 <style>
-  /* ── Por defecto: lista apilada ─────────────────────────────── */
-  .showcase__slides {
+  .gallery-header {
     display: flex;
-    flex-direction: column;
-    gap: clamp(56px, 9vw, 112px);
-    padding-block: clamp(48px, 7vw, 88px);
-  }
-  .showcase__progress {
-    display: none;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: .75rem;
+    margin-bottom: 1.5rem;
   }
 
-  /* ── Escritorio con animación: escena fija ──────────────────── */
-  .showcase.is-pinned {
-    /* Una pantalla de recorrido por proyecto + entrada y salida. */
-    height: calc(var(--slides) * 100vh + 60vh);
-  }
-  .is-pinned .showcase__stage {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    display: flex;
-    align-items: center;
-  }
-  .is-pinned .showcase__slides {
+  .gallery-header :global(.section-head) { margin-bottom: 0; }
+  .gallery-controls { display: flex; flex: 0 0 auto; align-items: center; gap: .45rem; }
+  .gallery-controls[hidden] { display: none; }
+  .gallery-controls [aria-disabled="true"] { opacity: .44; cursor: default; }
+  .gallery-count { color: #bbcbe8; font-size: .75rem; font-variant-numeric: tabular-nums; }
+
+  .gallery-viewport {
+    --gallery-peek: 8%;
+    --gallery-fade: min(var(--gallery-peek), 5rem);
     position: relative;
-    display: block;
-    height: min(66vh, 600px);
-    padding: 0;
-  }
-  .is-pinned .showcase__slide {
-    position: absolute;
-    inset: 0;
-    padding-inline: inherit;
-  }
-  .is-pinned .showcase__media {
-    will-change: transform, opacity;
   }
 
-  .is-pinned .showcase__progress {
-    position: absolute;
-    bottom: clamp(28px, 6vh, 56px);
-    left: 50%;
-    translate: -50% 0;
+  .gallery-track {
     display: flex;
-    gap: 10px;
+    position: relative;
+    gap: .75rem;
+    padding: .3rem var(--gallery-peek) .65rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    mask-image: linear-gradient(to right, transparent, #000 var(--gallery-fade), #000 calc(100% - var(--gallery-fade)), transparent);
   }
-  .showcase__progress li {
-    width: 44px;
-    height: 3px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.14);
+
+  .gallery-track:focus-visible {
+    outline: none;
+  }
+
+  .gallery-viewport:has(.gallery-track:focus-visible) {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+
+  @supports (backdrop-filter: blur(1px)) {
+    .gallery-viewport::before,
+    .gallery-viewport::after {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      inset-block: 0 .65rem;
+      inline-size: var(--gallery-fade);
+      pointer-events: none;
+      backdrop-filter: blur(5px);
+    }
+
+    .gallery-viewport::before {
+      left: 0;
+      mask-image: linear-gradient(to right, #000, transparent);
+    }
+
+    .gallery-viewport::after {
+      right: 0;
+      mask-image: linear-gradient(to left, #000, transparent);
+    }
+  }
+
+  .project-slide {
+    display: flex;
+    min-width: 0;
+    flex: 0 0 100%;
+    flex-direction: column;
+    overflow: clip;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+
+  .project-gallery[data-gallery-ready] .project-slide[data-project-position="before"] {
+    transform-origin: right center;
+  }
+
+  .project-gallery[data-gallery-ready] .project-slide[data-project-position="after"] {
+    transform-origin: left center;
+  }
+
+  .project-gallery[data-gallery-ready] .project-slide:not([data-project-position="current"]):not(:focus-within) {
+    scale: .84;
+    opacity: .58;
+  }
+
+  .project-gallery[data-gallery-ready] .project-slide[data-project-position="current"] {
+    border-color: rgb(145 172 232 / 44%);
+  }
+
+  .slide-visual {
+    overflow: clip;
+    aspect-ratio: 3 / 2;
+    background: var(--bg-surface);
+  }
+
+  .slide-copy {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .95rem;
+    padding: clamp(1.25rem, 3.5vw, 3rem);
+    overflow-wrap: anywhere;
+  }
+
+  .slide-copy h3 {
+    margin: 0;
+    color: var(--text-color);
+    font-size: clamp(1.45rem, 2.9vw, 2.65rem);
+    line-height: 1.1;
+    letter-spacing: -.03em;
+    font-weight: 675;
+    text-wrap: balance;
+  }
+
+  .slide-copy p { margin: 0; max-width: 39ch; color: rgb(255 255 255 / 78%); font-size: 1rem; line-height: 1.65; }
+  .slide-copy a { margin-top: auto; }
+
+  @media (max-width: 360px) {
+    .gallery-count { display: none; }
+  }
+
+  @media (min-width: 48rem) {
+    .gallery-viewport { --gallery-peek: 10%; }
+    .gallery-track { gap: 1.15rem; }
+    .slide-copy { justify-content: center; }
+    .slide-copy a { margin-top: .5rem; }
+  }
+
+  @media (min-width: 54rem) {
+    .project-slide { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+    .slide-visual { border-inline-end: 1px solid rgb(255 255 255 / 10%); }
+    .slide-copy { padding-inline: clamp(1.25rem, 2.8vw, 3rem); }
+    .slide-copy h3 { font-size: clamp(2rem, 3.3vw, 3.25rem); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .project-slide { transition: scale .28s ease-out, opacity .24s ease-out, border-color .24s ease-out; }
+    .slide-visual img { transition: scale .35s ease-out; }
+    .project-slide:focus-within .slide-visual img { scale: 1.035; }
+    @media (hover: hover) {
+      .project-slide:hover .slide-visual img { scale: 1.035; }
+    }
+  }
+
+  .project-gallery[data-scroll-gallery] .gallery-track {
     overflow: hidden;
-    transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+    scroll-snap-type: none;
   }
-  .showcase__progress li span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .showcase__progress li.is-active {
-    width: 72px;
-    background: var(--color-primary);
+
+  .project-gallery[data-scroll-gallery] .slide-visual {
+    aspect-ratio: auto;
+    min-height: clamp(22rem, 54svh, 36rem);
   }
 </style>
 
 <script>
-  import gsap from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
-  gsap.registerPlugin(ScrollTrigger);
-
-  const showcase = document.querySelector<HTMLElement>('[data-showcase]');
-  const mm = gsap.matchMedia();
-
-  // Solo escritorio y con movimiento permitido; gsap.matchMedia deshace todo al cambiar de tamaño.
-  mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
-    if (!showcase) return;
-    const slides = gsap.utils.toArray<HTMLElement>('[data-slide]', showcase);
-    const dots = gsap.utils.toArray<HTMLElement>('[data-progress]', showcase);
-    if (slides.length < 2) return;
-
-    showcase.classList.add('is-pinned');
-
-    const media = (s: HTMLElement) => s.querySelector('[data-slide-media]');
-    const text = (s: HTMLElement) => s.querySelector('[data-slide-text]');
-
-    // Estado inicial: solo el primero visible, con la captura más pequeña para la entrada.
-    gsap.set(slides.slice(1), { opacity: 0 });
-    gsap.set(media(slides[0]), { scale: 0.7, borderRadius: 40 });
-    gsap.set(text(slides[0]), { autoAlpha: 0, y: 40 });
-
-    // Solo el proyecto activo recibe clics; los demás siguen enfocables con teclado.
-    const setActive = (i: number) => {
-      dots.forEach((d, j) => d.classList.toggle('is-active', j === i));
-      slides.forEach((s, j) => (s.style.pointerEvents = j === i ? '' : 'none'));
-    };
-    setActive(0);
-
-    const tl = gsap.timeline({
-      defaults: { ease: 'power2.inOut' },
-      scrollTrigger: {
-        trigger: showcase,
-        start: 'top top',
-        end: 'bottom bottom',
-        scrub: 0.6,
-        onUpdate: (self) => {
-          const i = Math.min(slides.length - 1, Math.floor(self.progress * slides.length));
-          setActive(i);
-        },
-      },
-    });
-
-    // Entrada: la captura crece hasta su tamaño y aparece el texto.
-    tl.to(media(slides[0]), { scale: 1, borderRadius: 16, duration: 1, ease: 'power2.out' })
-      .to(text(slides[0]), { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power2.out' }, '-=0.5')
-      .to({}, { duration: 0.6 });
-
-    // Transiciones: la actual retrocede y se apaga, la siguiente llega desde más cerca.
-    slides.slice(1).forEach((next, k) => {
-      const prev = slides[k];
-      // Las dos se cruzan: la siguiente empieza a llegar mientras la anterior sale.
-      const t = `swap${k}`;
-      tl.addLabel(t)
-        .to(media(prev), { scale: 0.86, autoAlpha: 0, duration: 0.8 }, t)
-        .to(text(prev), { autoAlpha: 0, y: -40, duration: 0.5 }, t)
-        .set(next, { opacity: 1 }, t)
-        .fromTo(media(next), { scale: 1.12, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.9, ease: 'power2.out' }, `${t}+=0.3`)
-        .fromTo(text(next), { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power2.out' }, `${t}+=0.55`)
-        .set(prev, { opacity: 0 })
-        .to({}, { duration: 0.6 });
-    });
-
-    // Teclado: al enfocar un enlace de otro proyecto, el scroll lleva hasta él.
-    const onFocus = (e: FocusEvent) => {
-      const slide = (e.target as HTMLElement).closest<HTMLElement>('[data-slide]');
-      const st = tl.scrollTrigger;
-      if (!slide || !st) return;
-      const i = slides.indexOf(slide);
-      const y = st.start + ((i + 0.5) / slides.length) * (st.end - st.start);
-      window.scrollTo({ top: y, behavior: 'instant' as ScrollBehavior });
-    };
-    showcase.addEventListener('focusin', onFocus);
-
-    return () => {
-      showcase.removeEventListener('focusin', onFocus);
-      slides.forEach((s) => (s.style.pointerEvents = ''));
-      showcase.classList.remove('is-pinned');
-      dots.forEach((d) => d.classList.remove('is-active'));
-    };
-  });
+  import { bindProjectGallery } from '@/scripts/project-gallery';
+  const gallery = document.querySelector<HTMLElement>('[data-project-gallery]');
+  if (gallery) bindProjectGallery(gallery);
 </script>

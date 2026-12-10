@@ -1,0 +1,58 @@
+---
+import type { JourneyContent } from '@/data/content';
+import SectionTitle from '@/components/astro/ui/SectionTitle.astro';
+
+interface Props {
+  title: string;
+  items: JourneyContent['education'];
+}
+
+const { title, items } = Astro.props;
+const issueDate = new Intl.DateTimeFormat('es-PE', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+{items.length > 0 && (
+  <section id="formation">
+    <div class="page-container section-shell">
+      <SectionTitle text={title} />
+
+      <ol class="education-rows m-0 list-none p-0" role="list">
+        {items.map((item) => (
+          <li class="grid gap-2 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-6" data-reveal-row>
+            <div>
+              <p class="m-0 text-sm font-semibold text-primary">{item.organization}</p>
+              <p class="m-0 mt-1 text-sm text-white/65">{item.period}</p>
+            </div>
+            <div>
+              <h3 class="m-0 text-lg leading-tight font-semibold text-foreground">{item.title}</h3>
+              <p class="mt-2 max-w-[65ch] text-[15px] leading-relaxed text-white/75">{item.summary}</p>
+              {item.issuedAt && (
+                <p class="m-0 mt-2 text-sm text-primary">
+                  Expedición en <time datetime={item.issuedAt}>{issueDate.format(new Date(item.issuedAt))}</time>
+                </p>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+)}
+
+<style>
+  .education-rows > li {
+    padding-block: 1.4rem;
+  }
+
+  .education-rows > li + li {
+    border-top: 1px solid rgb(255 255 255 / 12%);
+  }
+
+  .education-rows > li:first-child h3 {
+    font-size: 1.25rem;
+  }
+</style>

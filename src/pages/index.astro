@@ -1,5 +1,6 @@
 ---
 import ContactSection from '../components/astro/sections/ContactSection.astro';
+import EducationSection from '../components/astro/sections/EducationSection.astro';
 import FooterSection from '../components/astro/sections/FooterSection.astro';
 import Header from '../components/astro/sections/Header.astro';
 import HeroSection from '../components/astro/sections/HeroSection.astro';
@@ -13,31 +14,136 @@ import MainLayout from '../layouts/MainLayout.astro';
 
 <MainLayout seo={seo}>
 	<Header brand={header.brand} navItems={header.navItems} />
-	<main id="main">
-		<HeroSection hero={hero} />
-		<div class="stars-wrapper">
-			<StarsBackground client:load />
-			<div class="stars-wrapper__content">
-				<SkillsSection title={sectionTitles.skills} columns={skillColumns} />
-				<ProjectsSection title={sectionTitles.projects} projects={projects} />
-				<JourneySection journey={journey} />
-				<ContactSection
-					contact={contact}
-					email={footer.email}
-					githubUrl={footer.socialLinks.find(l => l.label === 'GitHub')?.href}
-					linkedinUrl={footer.socialLinks.find(l => l.label === 'LinkedIn')?.href}
-				/>
-			</div>
+	<div id="smooth-wrapper">
+		<div id="smooth-content">
+			<main id="main" tabindex="-1">
+				<HeroSection hero={hero} />
+				<div class="stars-wrapper">
+					<StarsBackground client:load allStarsTwinkle={false} twinkleProbability={0} />
+					<div class="stars-wrapper__content">
+						<ProjectsSection title={sectionTitles.projects} projects={projects} />
+						<JourneySection journey={journey} />
+						<EducationSection title={journey.educationTitle} items={journey.education} />
+						<SkillsSection title={sectionTitles.skills} columns={skillColumns} />
+						<ContactSection
+							contact={contact}
+							email={footer.email}
+							githubUrl={footer.socialLinks.find(l => l.label === 'GitHub')?.href}
+							linkedinUrl={footer.socialLinks.find(l => l.label === 'LinkedIn')?.href}
+						/>
+					</div>
+				</div>
+			</main>
+			<FooterSection footer={footer} />
 		</div>
-	</main>
-	<FooterSection footer={footer} />
+	</div>
 </MainLayout>
+
+<script>
+	const desktopMotion = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+	const nativeMotion = window.matchMedia('(prefers-reduced-motion: no-preference) and (hover: none), (prefers-reduced-motion: no-preference) and (pointer: coarse), (prefers-reduced-motion: no-preference) and (pointer: none)');
+
+	async function enableSmoothScroll(initialHash = '') {
+		const [{ gsap }, { ScrollTrigger }, { ScrollSmoother }, { pinFeaturedProjects, revealHomeSections }] = await Promise.all([
+			import('gsap'),
+			import('gsap/ScrollTrigger'),
+			import('gsap/ScrollSmoother'),
+			import('../scripts/home-reveals'),
+		]);
+		gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
+		gsap.matchMedia().add(desktopMotion.media, () => {
+			const content = document.getElementById('smooth-content');
+			if (!content) return;
+
+			let fragmentFocus: HTMLElement | null = null;
+			const smoother = ScrollSmoother.create({
+				smooth: 0.58,
+				onFocusIn: (_, event) => event.target !== fragmentFocus,
+			});
+			document.documentElement.dataset.smoothScroll = '';
+			const scrollToSection = (section: HTMLElement, animate: boolean) => {
+				smoother.scrollTo(section, animate, `top ${getComputedStyle(section).scrollMarginTop}`);
+			};
+			const disposeGallery = pinFeaturedProjects(content, (top, animate) => smoother.scrollTo(top, animate));
+			const disposeReveals = revealHomeSections(content);
+
+			const initialSection = initialHash === location.hash && document.getElementById(initialHash.slice(1));
+			if (initialSection && content.contains(initialSection)) scrollToSection(initialSection, false);
+			initialHash = '';
+
+			const panorama = content.querySelector('[data-hero-panorama]');
+			if (panorama) {
+				gsap.to(panorama, {
+					yPercent: -7,
+					scale: 1.18,
+					opacity: 0.48,
+					ease: 'none',
+					scrollTrigger: { trigger: '#presentation', start: 'top top', end: 'bottom 18%', scrub: true },
+				});
+			}
+
+			const experienceProgress = content.querySelector('[data-experience-progress]');
+			if (experienceProgress) {
+				gsap.to(experienceProgress, {
+					scaleY: 1,
+					ease: 'none',
+					scrollTrigger: { trigger: '[data-experience-timeline]', start: 'top 74%', end: 'bottom 48%', scrub: true },
+				});
+			}
+
+			const followFragment = (event: MouseEvent) => {
+				if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+				const link = (event.target as Element).closest<HTMLAnchorElement>('a[href]');
+				if (!link?.hash || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+				if (link.origin !== location.origin || link.pathname !== location.pathname || link.search !== location.search) return;
+
+				const target = document.getElementById(link.hash.slice(1));
+				if (!target || !content.contains(target)) return;
+				event.preventDefault();
+				if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+
+				fragmentFocus = target.querySelector('h2') ?? target;
+				fragmentFocus.tabIndex = -1;
+				fragmentFocus.focus({ preventScroll: true });
+				fragmentFocus = null;
+
+				scrollToSection(target, true);
+			};
+
+			document.addEventListener('click', followFragment);
+			return () => {
+				disposeGallery?.();
+				disposeReveals();
+				document.removeEventListener('click', followFragment);
+				delete document.documentElement.dataset.smoothScroll;
+			};
+		});
+	}
+
+	async function enableNativeReveals() {
+		const [{ gsap }, { ScrollTrigger }, { revealHomeSections }] = await Promise.all([
+			import('gsap'),
+			import('gsap/ScrollTrigger'),
+			import('../scripts/home-reveals'),
+		]);
+		gsap.registerPlugin(ScrollTrigger);
+		gsap.matchMedia().add(nativeMotion.media, () => {
+			const content = document.getElementById('smooth-content');
+			if (content) return revealHomeSections(content);
+		});
+	}
+
+	if (desktopMotion.matches) void enableSmoothScroll(location.hash);
+	else desktopMotion.addEventListener('change', () => void enableSmoothScroll(), { once: true });
+	if (nativeMotion.matches) void enableNativeReveals();
+	else nativeMotion.addEventListener('change', enableNativeReveals, { once: true });
+</script>
 
 <style>
 	.stars-wrapper {
 		position: relative;
 		width: 100%;
-		/* clip (no hidden): no crea contenedor de scroll, así position: sticky funciona dentro. */
+		/* Recorta los efectos sin crear otro contenedor de desplazamiento. */
 		overflow: clip;
 		background: var(--bg-color);
 	}
@@ -45,6 +151,32 @@ import MainLayout from '../layouts/MainLayout.astro';
 	.stars-wrapper__content {
 		position: relative;
 		z-index: 1;
+		--space-section-y: clamp(4rem, 8vw, 6rem);
+		--space-section-y-mobile: 3.5rem;
+	}
+
+	.stars-wrapper__content > :global(section) {
+		scroll-margin-top: 2.75rem;
+	}
+
+	.stars-wrapper__content > :global(section + section) {
+		border-top: 1px solid rgb(255 255 255 / 8%);
+	}
+
+	.stars-wrapper :global(:is([data-reveal-row], [data-other-project])) {
+		position: relative;
+	}
+
+	.stars-wrapper :global(:is([data-reveal-row], [data-other-project])::after) {
+		content: '';
+		position: absolute;
+		inset: 0 0 auto;
+		inset-inline-start: var(--row-rule-start, 0px);
+		height: 1px;
+		background: linear-gradient(90deg, rgb(163 185 255 / 58%), rgb(123 142 200 / 9%) 82%);
+		transform: scaleX(var(--row-reveal, 0));
+		transform-origin: left;
+		pointer-events: none;
 	}
 
 	/* Let the starfield remain visible behind all sections after hero */

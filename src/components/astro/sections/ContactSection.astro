@@ -20,7 +20,7 @@ const mailtoHref = email ? `mailto:${email}` : null;
 
       <!-- Izquierda: invitación y contacto directo -->
       <div>
-        <SectionTitle text={contact.title} subtitle="¿Tienes un proyecto en mente? Cuéntamelo y te respondo en breve." />
+        <SectionTitle text={contact.title} subtitle="Cuéntame qué proceso quieres automatizar o qué sistema necesitas construir." />
         <div class="flex flex-col gap-5">
           {mailtoHref && (
             <a href={mailtoHref} class="link-arrow text-[16px]">
@@ -106,7 +106,7 @@ const mailtoHref = email ? `mailto:${email}` : null;
     animation: contact-spin 0.72s linear infinite;
   }
   @media (prefers-reduced-motion: reduce) {
-    .contact-spinner { animation-duration: 2s; }
+    .contact-spinner { animation: none; }
   }
 </style>
 
@@ -174,12 +174,14 @@ const mailtoHref = email ? `mailto:${email}` : null;
       // Éxito: queda visible hasta que la persona decida enviar otro mensaje.
       setLoading(false);
       form.reset();
+      form.inert = true;
       successEl.hidden = false;
       againBtn?.focus();
     });
 
     againBtn?.addEventListener('click', () => {
       successEl.hidden = true;
+      form.inert = false;
       document.getElementById('contact-name')?.focus();
     });
   }

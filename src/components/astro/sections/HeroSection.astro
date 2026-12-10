@@ -1,6 +1,6 @@
 ---
-import HeroRoles from "@/components/react/ui/HeroRoles";
-import type { HeroContent } from "@/data/content";
+import type { HeroContent } from '@/data/content';
+import { ArrowUpRight, Download, Pause, Play } from '@lucide/astro';
 
 interface Props {
   hero: HeroContent;
@@ -9,199 +9,225 @@ interface Props {
 const { hero } = Astro.props;
 ---
 
-<section
-  class="relative flex min-h-screen w-full flex-col overflow-hidden bg-space-950"
-  id="presentation"
->
-  <!-- Background Video (parallax via JS) -->
-  <video
-    class="pointer-events-none absolute top-1/2 left-1/2 z-0 h-auto min-h-full min-w-full w-auto object-cover object-[center_55%] opacity-55 will-change-transform max-md:scale-[1.1] motion-reduce:hidden"
-    style="transform: translate(-50%, -48%) scale(1.08);"
-    autoplay
-    loop
-    muted
-    playsinline
-    preload="auto"
-    aria-hidden="true"
-    data-hero-video
-  >
-    <source src={hero.videoSrc} type="video/mp4" />
-  </video>
-
-  <!-- Dark overlay for text contrast -->
-  <div
-    class="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(180deg,rgba(0,0,0,0.22)_0%,rgba(0,0,0,0.06)_15%,rgba(0,0,0,0.06)_45%,rgba(0,0,0,0.28)_75%,rgba(0,0,0,0.62)_100%)]"
-    aria-hidden="true"
-  ></div>
-
-  <!-- Bottom fade transition into next section -->
-  <div
-    class="pointer-events-none absolute right-0 bottom-0 left-0 z-20 h-52 sm:h-64 md:h-80 lg:h-96 bg-[linear-gradient(to_bottom,transparent_0%,rgba(4,10,24,0.3)_15%,rgba(4,10,24,0.55)_30%,rgba(4,10,24,0.78)_50%,rgba(4,10,24,0.92)_70%,#040a18_85%,#040a18_100%)]"
-    aria-hidden="true"
-  ></div>
-
-  <!-- Content Layer -->
-  <div
-    class="relative z-30 flex min-h-screen w-full flex-1 flex-col items-center justify-center pt-20 pb-20 md:pt-28 md:pb-32 lg:pt-32 lg:pb-36 max-md:min-h-auto"
-  >
-    <div
-      data-hero-content
-      class="mx-auto flex w-full max-w-195 flex-col items-center gap-5 px-6 text-center md:gap-7 lg:gap-8 max-md:px-5"
-    >
-      <!-- Eyebrow label -->
-      <span
-        data-hero-el="eyebrow"
-        class="chip gap-2 px-4 py-1.5 text-[13px] whitespace-nowrap text-white/75"
+<section id="presentation" class="hero relative isolate flex min-h-svh items-center overflow-hidden">
+  <div class="hero-atmosphere pointer-events-none absolute -z-20" data-hero-depth aria-hidden="true">
+    <div class="hero-panorama absolute inset-0" data-hero-panorama>
+      <img
+        src="/assets/space-nebula-poster.webp"
+        alt=""
+        width="1280"
+        height="720"
+        class="absolute inset-0 h-full w-full object-cover object-[center_55%]"
+      />
+      <video
+        class="absolute inset-0 h-full w-full object-cover object-[center_55%] motion-reduce:hidden"
+        muted
+        loop
+        playsinline
+        preload="none"
+        data-hero-video
       >
-        <span class="size-1.5 shrink-0 rounded-full bg-accent"></span>
-        Disponible para nuevos proyectos
-      </span>
-
-      <!-- Headline with blur-reveal and rotating role -->
-      <h1
-        data-hero-el="title"
-        class="m-0 text-[clamp(40px,7vw,84px)] leading-[1.04] tracking-[-0.04em] text-foreground"
-      >
-        <span class="block font-semibold"
-          >{hero.headingLine1}</span
-        >
-        <span
-          class="t-accent block min-h-[1.15em] text-white/80"
-        >
-          <HeroRoles client:load />
-        </span>
-      </h1>
-
-      <!-- Subtitle -->
-      <p
-        data-hero-el="subtitle"
-        class="t-lead mx-auto text-center"
-      >
-        {hero.subtitle}
-      </p>
-
-      <!-- CTA buttons -->
-      <div
-        data-hero-el="cta"
-        class="mt-2 flex flex-row items-center gap-4 md:mt-3 lg:mt-5 max-md:w-full max-md:max-w-xs max-md:flex-col max-md:gap-3"
-      >
-        <a href={hero.ctaPrimary.href} class="btn-primary max-md:w-full">
-          {hero.ctaPrimary.label}
-        </a>
-        <a href={hero.ctaSecondary.href} target="_blank" rel="noopener" class="btn-secondary max-md:w-full">
-          {hero.ctaSecondary.label}
-        </a>
-      </div>
+        <source src={hero.videoSrc} type="video/mp4" />
+      </video>
+      <span class="hero-streak"></span>
     </div>
   </div>
 
-  <!-- Scroll Indicator -->
-  <div
-    class="hero-scroll-indicator absolute bottom-8 left-1/2 z-30 -translate-x-1/2 flex flex-col items-center gap-2 max-md:hidden"
-    aria-hidden="true"
-  >
-        <div class="relative h-12 w-px overflow-hidden rounded-full bg-white/10">
-      <div class="hero-scroll-line absolute inset-x-0 top-0 h-6 bg-gradient-to-b from-transparent via-[rgba(123,142,200,0.9)] to-transparent"></div>
+  <div class="hero-shade pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
+
+  <div class="page-container py-28 md:py-32">
+    <div class="hero-intro max-w-3xl">
+      <h1 class="m-0 text-[clamp(2.75rem,7vw,5.75rem)] leading-[.98] font-semibold tracking-[-.04em] text-foreground">
+        <span class="hero-name block">{hero.headingLine1}</span>
+        <span class="t-accent mt-3 block max-w-[22ch] text-[clamp(1.9rem,4vw,3.8rem)] leading-[1.08] text-balance text-white/85">
+          {hero.role}
+        </span>
+      </h1>
+      <p class="t-lead mt-6">{hero.subtitle}</p>
+
+      <div class="hero-actions mt-8 grid max-w-xs gap-3 min-[360px]:grid-cols-2 sm:flex sm:max-w-none sm:flex-wrap sm:items-center">
+        <a href={hero.ctaPrimary.href} class="btn-primary gap-2 max-sm:px-3 max-sm:text-sm">
+          {hero.ctaPrimary.label} <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
+        <a href={hero.ctaSecondary.href} download class="btn-secondary gap-2 max-sm:px-3 max-sm:text-sm">
+          <Download size={16} aria-hidden="true" /> {hero.ctaSecondary.label}
+        </a>
+      </div>
+
+      <p class="mt-6 flex items-center gap-2 text-sm text-white/75">
+        <span class="size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
+        Disponible para nuevos proyectos
+      </p>
     </div>
+  </div>
+
+  <div class="page-container absolute inset-x-0 bottom-5 flex justify-end md:bottom-8">
+    <button type="button" class="btn-icon" aria-label="Pausar fondo animado" title="Pausar fondo animado" data-video-toggle hidden>
+      <Pause size={16} aria-hidden="true" data-pause-icon />
+      <Play size={16} aria-hidden="true" data-play-icon hidden />
+    </button>
   </div>
 </section>
 
+<style>
+  .hero {
+    background: var(--bg-color);
+  }
+
+  .hero-atmosphere {
+    inset: -3%;
+    opacity: .75;
+  }
+
+  .hero-streak {
+    position: absolute;
+    top: 30%;
+    right: 18%;
+    width: clamp(7rem, 20vw, 18rem);
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #edf4ff, #b6c9ff 8%, rgb(123 142 200 / 42%) 38%, transparent);
+    rotate: -23deg;
+    opacity: 0;
+  }
+
+  .hero-streak::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #f7faff;
+    box-shadow: 0 0 9px 2px rgb(169 195 255 / 70%);
+  }
+
+  .hero-shade {
+    background:
+      linear-gradient(90deg, rgb(4 10 24 / 86%), rgb(4 10 24 / 35%) 58%, transparent),
+      linear-gradient(0deg, var(--bg-color), transparent 42%, rgb(4 10 24 / 25%));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) and (animation-range: exit) {
+      :global(html:not([data-smooth-scroll])) .hero {
+        view-timeline: --hero-exit block;
+      }
+
+      :global(html:not([data-smooth-scroll])) .hero-panorama {
+        animation: hero-approach auto linear both;
+        animation-timeline: --hero-exit;
+        animation-range: exit 0% exit 82%;
+      }
+
+      @keyframes hero-approach {
+        to { transform: translateY(-7%) scale(1.18); opacity: .48; }
+      }
+    }
+
+    .hero-name, .hero-intro .t-accent, .hero-intro > p, .hero-actions {
+      animation: hero-enter .72s cubic-bezier(.16, 1, .3, 1) both;
+    }
+
+    .hero-intro .t-accent { animation-delay: .08s; }
+    .hero-intro > p { animation-delay: .14s; }
+    .hero-actions { animation-delay: .20s; }
+
+    @keyframes hero-enter {
+      from { opacity: .72; translate: 0 13px; }
+    }
+
+    .hero-streak {
+      animation: stellar-pass 1.45s .25s linear both;
+    }
+
+    .hero[data-background-paused] .hero-streak {
+      animation: none;
+    }
+
+    @keyframes stellar-pass {
+      from { translate: 54% -78px; opacity: 0; }
+      24% { opacity: .9; }
+      68% { opacity: .65; }
+      to { translate: -85% 90px; opacity: 0; }
+    }
+
+    .hero-actions a {
+      transition: translate .18s ease-out, scale .12s ease-out, background-color .2s, border-color .2s;
+    }
+
+    .hero-actions a:active { scale: .98; }
+
+    @media (hover: hover) and (pointer: fine) {
+      .hero-atmosphere { transition: translate .65s cubic-bezier(.2, .7, .25, 1); }
+      .hero-actions a:hover { translate: 0 -2px; }
+    }
+  }
+</style>
+
 <script>
-  import gsap from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
-  gsap.registerPlugin(ScrollTrigger);
-  // Avisa al failsafe de MainLayout de que las animaciones de entrada sí corren.
-  (window as any).__animReady = true;
+  const hero = document.querySelector<HTMLElement>('#presentation');
+  const backdrop = hero?.querySelector<HTMLElement>('[data-hero-depth]');
+  const video = document.querySelector<HTMLVideoElement>('[data-hero-video]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-video-toggle]');
 
-  const prefersReducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  ).matches;
+  if (hero && backdrop && video && toggle) {
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const playIcon = toggle.querySelector('[data-play-icon]');
+    const pauseIcon = toggle.querySelector('[data-pause-icon]');
+    let visible = false;
+    let pausedByVisitor = false;
 
-  // ── Video: playback control ──────────────────────────────────
-  const video = document.querySelector<HTMLVideoElement>("[data-hero-video]");
-  if (video) {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const applyMotion = (e: MediaQueryList | MediaQueryListEvent) => {
-      if (e.matches) {
-        video.pause();
-        video.style.display = "none";
-      } else {
-        video.style.display = "";
-        video.play().catch(() => {});
-      }
+    const updateToggle = () => {
+      const label = video.paused ? 'Reproducir fondo animado' : 'Pausar fondo animado';
+      toggle.setAttribute('aria-label', label);
+      toggle.title = label;
+      playIcon?.toggleAttribute('hidden', !video.paused);
+      pauseIcon?.toggleAttribute('hidden', video.paused);
     };
-    applyMotion(mq);
-    mq.addEventListener("change", applyMotion);
-  }
 
-  // ── Salida al hacer scroll: la nebulosa se acerca y se apaga, el titular se aleja ──
-  const heroSection = document.querySelector<HTMLElement>('#presentation');
-  const heroContent = document.querySelector<HTMLElement>('[data-hero-content]');
-  if (heroSection && !prefersReducedMotion) {
-    const exit = gsap.timeline({
-      scrollTrigger: {
-        trigger: heroSection,
-        start: 'top top',
-        end: 'bottom top',
-        scrub: 0.5,
-        // El vídeo no se reproduce mientras la portada está fuera de pantalla.
-        onLeave: () => video?.pause(),
-        onEnterBack: () => video?.play().catch(() => {}),
-      },
-      defaults: { ease: 'none' },
-    });
-    if (video) {
-      exit.fromTo(
-        video,
-        { x: 0, y: 0, xPercent: -50, yPercent: -48, scale: 1.08, opacity: 0.55 },
-        { x: 0, y: 0, xPercent: -50, yPercent: -40, scale: 1.32, opacity: 0.15 },
-        0
-      );
-    }
-    if (heroContent) {
-      exit.to(heroContent, { y: -90, opacity: 0, filter: 'blur(8px)', ease: 'power1.in' }, 0);
-    }
-  }
-
-  // ── Cinematic entrance animation ────────────────────────────────────────
-  if (!prefersReducedMotion) {
-    const eyebrow = document.querySelector<HTMLElement>('[data-hero-el="eyebrow"]');
-    const title   = document.querySelector<HTMLElement>('[data-hero-el="title"]');
-    const subtitle= document.querySelector<HTMLElement>('[data-hero-el="subtitle"]');
-    const cta     = document.querySelector<HTMLElement>('[data-hero-el="cta"]');
-
-    // Title gets a blur-reveal treatment
-    if (title) gsap.set(title, { filter: 'blur(10px)', y: 32 });
-    if (eyebrow)  gsap.set(eyebrow, { y: 28 });
-    if (subtitle) gsap.set(subtitle, { y: 26 });
-    if (cta)      gsap.set(cta, { y: 22 });
-
-    // Entrada corta: el titular aparece casi de inmediato para no retrasar el LCP.
-    const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-    if (title)    tl.to(title,    { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.9 }, 0);
-    if (eyebrow)  tl.to(eyebrow,  { opacity: 1, y: 0, duration: 0.7 }, 0.1);
-    if (subtitle) tl.to(subtitle, { opacity: 1, y: 0, duration: 0.7 }, 0.25);
-    if (cta)      tl.to(cta,      { opacity: 1, y: 0, duration: 0.7 }, 0.4);
-  } else {
-    // Show everything immediately for reduced-motion users
-    document
-      .querySelectorAll<HTMLElement>('[data-hero-el]')
-      .forEach((el) => (el.style.opacity = '1'));
-  }
-
-  // ── Scroll indicator loop ────────────────────────────────────────────────
-  const scrollLine = document.querySelector<HTMLElement>('.hero-scroll-line');
-  if (scrollLine && !prefersReducedMotion) {
-    gsap.fromTo(
-      scrollLine,
-      { y: '-100%' },
-      {
-        y: '200%',
-        duration: 1.5,
-        ease: 'sine.inOut',
-        repeat: -1,
-        repeatDelay: 0.1,
+    const updatePlayback = () => {
+      toggle.hidden = motion.matches;
+      const canAnimate = visible && !document.hidden && !motion.matches && !pausedByVisitor;
+      if (!canAnimate) {
+        video.pause();
+        backdrop.style.removeProperty('translate');
+      } else {
+        video.play().catch(updateToggle);
       }
-    );
+      updateToggle();
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      updatePlayback();
+    });
+
+    toggle.addEventListener('click', () => {
+      pausedByVisitor = !video.paused;
+      hero.toggleAttribute('data-background-paused', pausedByVisitor);
+      updatePlayback();
+    });
+    hero.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse' || !finePointer.matches || motion.matches || pausedByVisitor) return;
+      const x = (event.clientX / innerWidth - .5) * 42;
+      const y = (event.clientY / innerHeight - .5) * 28;
+      backdrop.style.translate = `${x}px ${y}px`;
+    }, { passive: true });
+    hero.addEventListener('pointerleave', () => backdrop.style.removeProperty('translate'));
+    video.addEventListener('play', updateToggle);
+    video.addEventListener('pause', updateToggle);
+    video.addEventListener('error', () => {
+      observer.disconnect();
+      motion.removeEventListener('change', updatePlayback);
+      document.removeEventListener('visibilitychange', updatePlayback);
+      toggle.hidden = true;
+      video.hidden = true;
+    });
+    motion.addEventListener('change', updatePlayback);
+    document.addEventListener('visibilitychange', updatePlayback);
+    observer.observe(hero);
   }
 </script>
