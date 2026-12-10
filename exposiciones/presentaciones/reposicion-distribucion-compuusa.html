@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Proyecto final de Teoría General de Sistemas: análisis situacional y propuesta de mejora del proceso de reposición y distribución de mercadería en Compuusa.">
+<title>Reposición y distribución de mercadería en Compuusa · Proyecto final TGS</title>
+
+<!-- Tipografía: Archivo (Google Fonts). Sin internet cae a Helvetica / Arial. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+
+<style>
+/* ===========================================
+   TEMA
+   =========================================== */
+:root {
+    --paper: #f2f5fb; --paper-2: #e4e9f4; --card: #ffffff;
+    --ink: #0d1838; --ink-2: #45506c; --ink-3: #7e889e; --rule: #d4dae8;
+    --navy: #0d1838; --navy-2: #1d2f66;
+    --brick: #e2483d; --brick-soft: #fde6e3;
+    --green: #0f9d6c; --green-soft: #dbf3e9;
+    --ochre: #2b50e6; --ochre-lt: #ffd23f;
+    --f-display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+    --f-body: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+    --pad-x: 110px;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --stage-bg: #060b1f;
+    --slide-bg: var(--paper);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===========================================
+   BASE DEL ESCENARIO FIJO 16:9 (viewport-base.css, completo)
+   =========================================== */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+    .deck-controls {
+        display: none !important;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* ===========================================
+   REGLA DE ORO DE LAS ANIMACIONES
+   El estilo base de cada elemento animado es su ESTADO FINAL.
+   Así, al imprimir (o con movimiento reducido) se ve la escena completa.
+   =========================================== */
+@page { size: 1920px 1080px; margin: 0; }
+@media print {
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; animation: none !important; transition: none !important; }
+    .slide { transform: none !important; break-inside: avoid; }
+    .reveal { opacity: 1 !important; transform: none !important; }
+    .road-progress, .edit-badge { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; }
+}
+
+/* ===========================================
+   TRANSICIÓN ENTRE DIAPOSITIVAS + REVELADO ESCALONADO
+   =========================================== */
+.slide { transform: translateX(28px); transition: opacity .5s ease, transform .8s var(--ease), visibility 0s linear .5s; }
+.slide.active { transform: none; transition: opacity .5s ease, transform .8s var(--ease), visibility 0s; }
+
+.reveal {
+    opacity: 0; transform: translateY(16px);
+    transition: opacity .7s var(--ease), transform .7s var(--ease);
+    transition-delay: calc(var(--i, 0) * 80ms + 120ms);
+}
+.slide.visible .reveal { opacity: 1; transform: none; }
+
+/* Animaciones reutilizables */
+@keyframes pop     { from { opacity: 0; transform: scale(.3); } 70% { transform: scale(1.12); } to { opacity: 1; transform: none; } }
+@keyframes fadeIn  { from { opacity: 0; } }
+@keyframes riseIn  { from { opacity: 0; transform: translateY(24px); } }
+@keyframes inLeft  { from { opacity: 0; transform: translateX(-40px); } }
+@keyframes inRight { from { opacity: 0; transform: translateX(40px); } }
+@keyframes growX   { from { transform: scaleX(0); } }
+@keyframes growY   { from { transform: scaleY(0); } }
+@keyframes spin    { to { transform: rotate(360deg); } }
+@keyframes dropPin { from { opacity: 0; transform: translateY(-60px); } 60% { opacity: 1; transform: translateY(6px); } 80% { transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+@keyframes roadFlow { to { stroke-dashoffset: -44; } }
+
+/* ===========================================
+   ILUSTRACIONES: colores por contexto (heredados por <use>)
+   =========================================== */
+.on-light { --wall: #fff; --line: #0d1838; --awning: #2b50e6; --awning2: #fff; --win: #e3eaf7; --door: #1d2f66; --door2: #e4e9f4; --sign: #2b50e6; --cargo: #fff; --cab: #1d2f66; --wheel: #0d1838; --glass: #cbd8f2; --body: #45506c; }
+.on-dark  { --wall: #1a2b60; --line: #8fa3dc; --awning: #ffd23f; --awning2: #1a2b60; --win: #233672; --door: #070e2c; --door2: #1d2f66; --sign: #ffd23f; --cargo: #f2f5fb; --cab: #ffd23f; --wheel: #060b1f; --glass: #1d2f66; --body: #8fa3dc; }
+.scene text { font-family: var(--f-body); }
+.scene * { transform-box: fill-box; transform-origin: center; }
+
+/* ===========================================
+   ESTRUCTURA COMÚN DE DIAPOSITIVAS DE CONTENIDO
+   =========================================== */
+body { font-family: var(--f-body); color: var(--ink); -webkit-font-smoothing: antialiased; }
+.slide.content {
+    background: linear-gradient(var(--rule), var(--rule)) no-repeat 110px 1002px / 1700px 1px, var(--paper);
+}
+.slide.content::before, .slide.content::after {
+    position: absolute; bottom: 38px; font: 500 19px/1 var(--f-body); letter-spacing: .04em; color: var(--ink-3);
+}
+.slide.content::before { content: "Teoría General de Sistemas  ·  Compuusa"; left: var(--pad-x); }
+.slide.content::after  { content: attr(data-n) "  /  11"; right: var(--pad-x); font-variant-numeric: tabular-nums; }
+.head { position: absolute; left: var(--pad-x); right: var(--pad-x); top: 72px; }
+.eyebrow {
+    display: flex; align-items: center; gap: 16px;
+    font: 600 21px/1 var(--f-body); letter-spacing: .16em; text-transform: uppercase; color: var(--ochre);
+    margin-bottom: 22px;
+}
+.eyebrow::before { content: ""; width: 44px; height: 2px; background: currentColor; }
+h2 { font: 500 62px/1.08 var(--f-display); letter-spacing: -0.012em; color: var(--ink); }
+.body { position: absolute; left: var(--pad-x); right: var(--pad-x); top: 232px; bottom: 112px; }
+.fig-slide .body { top: 204px; bottom: 98px; }
+.tag { font: 600 19px/1.2 var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+b, strong { font-weight: 600; }
+
+/* ===========================================
+   01 · PORTADA con red de distribución animada
+   =========================================== */
+.cover {
+    background:
+        radial-gradient(900px 700px at 78% 45%, rgba(255,210,63,.13), transparent 62%),
+        radial-gradient(900px 620px at 0% 100%, rgba(255,255,255,.05), transparent 60%),
+        var(--navy);
+    color: var(--paper);
+}
+.cover-top { position: absolute; left: var(--pad-x); top: 92px; }
+.cover-top .uni { font: 600 24px/1 var(--f-body); letter-spacing: .18em; text-transform: uppercase; }
+.cover-top .fac { margin-top: 18px; font: 400 23px/1.3 var(--f-body); color: #b6c1e0; }
+.cover-main { position: absolute; left: var(--pad-x); top: 282px; width: 900px; }
+.cover .eyebrow { color: var(--ochre-lt); margin-bottom: 34px; }
+.cover h1 { font: 500 94px/1.02 var(--f-display); letter-spacing: -0.018em; color: #fff; }
+.cover-sub { margin-top: 32px; font: italic 400 38px/1.25 var(--f-display); color: #d0d8ee; }
+.cover-scene { position: absolute; left: 1030px; top: 196px; width: 780px; height: 560px; }
+.cover-scene .road { fill: none; stroke: #1d2f66; stroke-width: 20; stroke-linecap: round; }
+.cover-scene .lane { fill: none; stroke: rgba(255,210,63,.55); stroke-width: 2.5; stroke-dasharray: 10 12; animation: roadFlow 1.4s linear infinite; }
+.cover-scene .orbit { fill: none; stroke: rgba(143,163,220,.22); stroke-width: 1.5; stroke-dasharray: 3 10; transform-box: view-box; transform-origin: 390px 290px; animation: spin 80s linear infinite; }
+.cover-bottom {
+    position: absolute; left: var(--pad-x); right: var(--pad-x); bottom: 70px;
+    display: flex; align-items: flex-end; gap: 72px;
+    padding-top: 30px; border-top: 1px solid rgba(255,255,255,.16);
+}
+.cover-bottom .k { font: 600 17px/1 var(--f-body); letter-spacing: .16em; text-transform: uppercase; color: var(--ochre-lt); margin-bottom: 14px; }
+.team { display: flex; gap: 40px; }
+.team span { display: block; font: 400 25px/1.2 var(--f-body); }
+.team small { display: block; margin-top: 4px; font: 400 17px/1 var(--f-body); color: #9aa6c9; }
+.ph { border-bottom: 1px dashed rgba(255,210,63,.7); color: #fff; }
+.cover-bottom .place { margin-left: auto; font: 400 22px/1 var(--f-body); color: #9aa6c9; letter-spacing: .04em; padding-bottom: 4px; }
+
+/* ===========================================
+   02 · CIFRAS con contadores y gráficos de unidades
+   =========================================== */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--ink); height: 500px; }
+.stat { padding: 30px 36px 0; border-left: 1px solid var(--rule); }
+.stat:first-child { padding-left: 0; border-left: 0; }
+.units { height: 132px; display: flex; flex-wrap: wrap; align-content: flex-end; gap: 6px; margin-bottom: 18px; }
+.units svg { display: block; }
+.slide.visible .units svg { animation: pop .45s var(--ease) both; animation-delay: var(--d); }
+.units.pins { gap: 22px; align-items: flex-end; }
+.slide.visible .units.pins svg { animation: dropPin .8s var(--ease) both; animation-delay: var(--d); }
+.units.persons { gap: 4px 5px; }
+.stat .num { display: block; font: 500 150px/0.92 var(--f-display); letter-spacing: -0.03em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.stat .lbl { display: block; margin-top: 18px; font: 600 32px/1.15 var(--f-body); }
+.stat .sub { display: block; margin-top: 8px; font: 400 23px/1.35 var(--f-body); color: var(--ink-2); }
+.strip { position: absolute; left: 0; right: 0; bottom: 0; height: 176px; display: grid; grid-template-columns: 1.25fr 1fr; gap: 36px; }
+.strip > div { padding: 34px 40px; }
+.cats { background: var(--paper-2); }
+.cats .tag { margin-bottom: 14px; }
+.cats p { font: 500 28px/1.35 var(--f-body); }
+.erp { background: var(--navy); color: #fff; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.erp .t { display: flex; align-items: center; gap: 18px; font: 500 38px/1.1 var(--f-display); }
+.erp .sync { width: 34px; height: 34px; flex: none; }
+.slide.visible .erp .sync { animation: spin 3s linear infinite; }
+.erp p { font: 400 23px/1.35 var(--f-body); color: #c0cae6; }
+
+/* ===========================================
+   03 · MISIÓN Y VISIÓN
+   =========================================== */
+.mv { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; height: 390px; }
+.mv-card { padding: 40px 48px; }
+
+.mv-card blockquote { font: italic 400 35px/1.36 var(--f-display); color: var(--ink); }
+mark.hl { color: inherit; background: linear-gradient(transparent 60%, rgba(255,210,63,.55) 60%) no-repeat 0 0 / 100% 100%; }
+.slide.visible mark.hl { animation: hl 1.1s var(--ease) both; animation-delay: var(--d, 1.2s); }
+@keyframes hl { from { background-size: 0% 100%; } }
+.links { position: absolute; left: 0; right: 0; bottom: 0; height: 196px; display: grid; grid-template-columns: 1fr 1fr 0.9fr; gap: 40px; }
+.links > div { padding-top: 26px; border-top: 1px solid var(--rule); }
+.links .from { display: block; font: 600 21px/1 var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: var(--ochre); margin-bottom: 14px; }
+.links p { font: 400 27px/1.38 var(--f-body); color: var(--ink); }
+.links .key { background: var(--navy); color: #fff; border-top: 0; padding: 34px 40px; display: flex; align-items: center; }
+.links .key p { color: #fff; font: 500 33px/1.25 var(--f-display); }
+
+/* ===========================================
+   04 · EL PROBLEMA: escena animada del reparto uniforme
+   =========================================== */
+.chips { display: flex; gap: 24px; height: 64px; }
+.chip { flex: 1 1 auto; display: flex; align-items: center; font: 400 24px/1.2 var(--f-body); color: var(--ink-2); }
+.chip .tag { color: var(--brick); font-size: 17px; }
+.chip b { color: var(--ink); }
+.prob-scene { display: block; margin-top: 18px; }
+.prob-scene .road { fill: none; stroke: #dde3f0; stroke-width: 18; stroke-linecap: round; }
+.prob-scene .lane { fill: none; stroke: #fff; stroke-width: 2.5; stroke-dasharray: 12 14; }
+.prob-scene .lbl { font-size: 19px; fill: var(--ink-3); font-weight: 500; letter-spacing: .06em; }
+.prob-scene .row-t { font-size: 24px; fill: var(--ink); font-weight: 600; }
+.prob-scene .eq { font-size: 19px; fill: var(--ochre); font-weight: 600; letter-spacing: .12em; }
+.prob-scene .bar { fill: var(--green); }
+.prob-scene .old { opacity: .5; }
+.prob-scene .agot rect { fill: var(--brick); }
+.prob-scene .agot text { fill: #fff; font-size: 17px; font-weight: 600; letter-spacing: .12em; }
+.prob-scene .mk circle { fill: var(--brick); }
+.prob-scene .mk text { fill: #fff; font: 500 24px var(--f-display); }
+.prob-scene .clock circle { fill: #fff; stroke: var(--brick); stroke-width: 4; }
+.prob-scene .clock line { stroke: var(--brick); stroke-width: 4; stroke-linecap: round; }
+.prob-scene .hand { transform-box: view-box; transform-origin: 1236px 360px; }
+/* estados finales = estilo base; aquí la secuencia */
+.prob-scene .sold, .prob-scene .leave { opacity: 0; }
+.prob-scene .leave { transform: translateX(110px); }
+.slide.visible .prob-scene .bar { animation: growX 1s var(--ease) both .3s; transform-origin: left center; }
+.slide.visible .prob-scene .truck { animation: drive 2.3s cubic-bezier(.45,0,.25,1) both .6s; }
+@keyframes drive { from { transform: translateX(-430px); opacity: 0; } 8% { opacity: 1; } }
+.slide.visible .prob-scene .eq { animation: fadeIn .6s both 1.4s; }
+.slide.visible .prob-scene .bx { animation: pop .45s var(--ease) both; animation-delay: var(--d); }
+.slide.visible .prob-scene .sold { animation: sell 2.3s ease both; animation-delay: var(--d); }
+@keyframes sell { 0% { opacity: 0; transform: scale(.3); } 8% { opacity: 1; transform: none; } 82% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-14px); } }
+.slide.visible .prob-scene .agot { animation: pop .5s var(--ease) both 5.3s; }
+.slide.visible .prob-scene .leave { animation: leave 1.4s ease-in both 5.6s; }
+@keyframes leave { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(110px); } }
+.slide.visible .prob-scene .person { animation: fadeIn .5s both; animation-delay: var(--d, .4s); }
+.slide.visible .prob-scene .clock { animation: pop .5s var(--ease) both 5.8s; }
+.slide.visible .prob-scene .hand { animation: spin 2.4s linear infinite 6s; }
+.slide.visible .prob-scene .mk { animation: pop .5s var(--ease) both; animation-delay: var(--d); }
+.effects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; margin-top: 16px; }
+.effect { display: grid; grid-template-columns: 60px 1fr; border-top: 2px solid var(--ink); padding-top: 22px; }
+.effect .n { width: 42px; height: 42px; border-radius: 50%; background: var(--brick); color: #fff; display: flex; align-items: center; justify-content: center; font: 500 25px/1 var(--f-display); }
+.effect h3 { font: 600 30px/1.15 var(--f-body); }
+.effect p { margin-top: 8px; font: 400 23px/1.36 var(--f-body); color: var(--ink-2); }
+
+/* ===========================================
+   FIGURAS SVG (05 y 08): incrustadas tal cual + capa de animación encima
+   =========================================== */
+.fig-layout { display: flex; gap: 52px; height: 100%; }
+.figure { position: relative; flex: none; height: 100%; background: #fff; border: 1px solid var(--rule); padding: 12px; }
+.figure > svg:not(.ov) { display: block; height: 100%; width: auto; max-width: none; }
+.figure > svg.ov { position: absolute; left: 12px; top: 12px; width: calc(100% - 24px); height: calc(100% - 24px); max-width: none; max-height: none; pointer-events: none; overflow: visible; }
+.side { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.side .tag { color: var(--ochre); margin-bottom: 24px; }
+.side ul { list-style: none; }
+.side li { padding: 18px 0; border-top: 1px solid var(--rule); }
+.side li:last-child { border-bottom: 1px solid var(--rule); }
+.side li b { display: flex; align-items: center; gap: 12px; font: 600 25px/1.2 var(--f-body); margin-bottom: 6px; }
+.side li b i { width: 22px; height: 4px; background: var(--ochre); flex: none; }
+.side li span { display: block; font: 400 23px/1.36 var(--f-body); color: var(--ink-2); }
+.side .muted b { color: var(--ink-2); }
+.side .muted b i { background: #8c9096; }
+/* Ishikawa: el diagrama se dibuja solo */
+.slide.visible .ishi > svg:not(.ov) line { animation: draw 1.1s ease both; animation-delay: var(--d, .2s); }
+@keyframes draw { from { stroke-dasharray: 700; stroke-dashoffset: 700; } to { stroke-dasharray: 700; stroke-dashoffset: 0; } }
+.slide.visible .ishi > svg:not(.ov) text { animation: fadeIn .5s both; animation-delay: var(--d, 1s); }
+.ishi .key-bone { fill: none; stroke: var(--ochre); stroke-width: 4; stroke-linecap: round; }
+.slide.visible .ishi .key-bone { animation: draw 1s ease both 2.6s; }
+.slide.visible .ishi .head-glow { animation: fadeIn .6s both 2.4s; }
+/* BPMN: aparición por elementos + token que recorre el flujo */
+.slide.visible .bpmn > svg:not(.ov) > *:not(rect:first-child) { animation: fadeIn .5s both; animation-delay: var(--d, .3s); }
+
+/* ===========================================
+   06 · AS IS vs TO BE (filas que se transforman una a una)
+   =========================================== */
+.gap-table { display: grid; grid-template-columns: 300px 1fr 70px 1fr; }
+.gap-table > div { display: flex; align-items: center; border-bottom: 1px solid var(--rule); min-height: 98px; padding: 0 8px; }
+.gap-table .h { min-height: 64px; border-bottom: 2px solid var(--ink); font: 600 21px/1 var(--f-body); letter-spacing: .14em; text-transform: uppercase; }
+.gap-table .h.as { color: var(--brick); }
+.gap-table .h.to { color: var(--green); }
+.gap-table .asp { font: 600 25px/1.25 var(--f-body); }
+.gap-table .as-c { font: 400 27px/1.32 var(--f-body); color: var(--ink-2); padding-left: 24px; background: linear-gradient(90deg, var(--brick-soft), transparent 70%); }
+.gap-table .to-c { font: 500 27px/1.32 var(--f-body); color: var(--ink); padding-left: 24px; background: linear-gradient(90deg, var(--green-soft), transparent 70%); }
+.gap-table .arr { justify-content: center; font-size: 34px; color: var(--ochre); }
+.slide.visible .gap-table .asp  { animation: fadeIn .5s both; animation-delay: calc(var(--r) * .32s + .35s); }
+.slide.visible .gap-table .as-c { animation: inLeft .6s var(--ease) both; animation-delay: calc(var(--r) * .32s + .4s); }
+.slide.visible .gap-table .arr  { animation: inLeft .5s var(--ease) both; animation-delay: calc(var(--r) * .32s + .6s); }
+.slide.visible .gap-table .to-c { animation: inRight .6s var(--ease) both; animation-delay: calc(var(--r) * .32s + .75s); }
+
+/* ===========================================
+   07 · PROPUESTA: 7 acciones + fórmulas con simulación
+   =========================================== */
+.proposal { display: grid; grid-template-columns: 1fr 920px; gap: 60px; height: 100%; }
+.actions { list-style: none; counter-reset: a; display: flex; flex-direction: column; }
+.actions li {
+    counter-increment: a; flex: 1; display: grid; grid-template-columns: 56px 1fr; align-items: center;
+    border-top: 1px solid var(--rule); font: 400 25px/1.3 var(--f-body); color: var(--ink-2);
+}
+.actions li:last-child { border-bottom: 1px solid var(--rule); }
+.actions li::before { content: counter(a); font: 500 34px/1 var(--f-display); color: var(--ochre); }
+.actions li b { color: var(--ink); }
+.slide.visible .actions li { animation: inLeft .55s var(--ease) both; animation-delay: calc(var(--k) * .12s + .3s); }
+.formulas { display: flex; flex-direction: column; gap: 24px; }
+.fcard { flex: 1; display: grid; grid-template-columns: 1fr 270px; gap: 26px; align-items: center; padding: 22px 32px 22px 36px; }
+.fcard .tag { color: var(--green); }
+.fcard h3 { margin-top: 8px; font: 600 29px/1.15 var(--f-body); }
+.formula { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--rule); font: italic 400 27px/1.42 var(--f-display); color: var(--ink); }
+.formula .op { font-style: normal; font-size: 30px; color: var(--ochre); padding: 0 6px; }
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: 23px; line-height: 1.3; margin-left: 2px; }
+.frac > span:first-child { border-bottom: 2px solid var(--ink); padding: 0 6px 3px; }
+.frac > span:last-child { padding: 3px 6px 0; }
+.fnote { font: 400 20px/1.4 var(--f-body); color: var(--ink-3); }
+.sim { display: block; }
+.sim text { font-family: var(--f-body); }
+.sim * { transform-box: fill-box; transform-origin: center; }
+.sim .cap { font-size: 15px; fill: var(--ink-3); font-weight: 600; letter-spacing: .1em; }
+/* simulación 1: el stock baja hasta el punto de reorden, alerta y reposición */
+.sim .level { fill: var(--green); transform-box: fill-box; transform-origin: center bottom; transform: scaleY(.4); }
+.sim .rop { stroke: var(--ochre); stroke-width: 3; stroke-dasharray: 8 6; }
+.sim .alert rect { fill: var(--ochre); }
+.sim .alert text { fill: #fff; font-size: 16px; font-weight: 600; letter-spacing: .08em; }
+.slide.visible .sim .level { animation: stockCycle 7s ease-in-out infinite .6s; }
+@keyframes stockCycle {
+    0%, 4% { transform: scaleY(1); fill: var(--green); }
+    16% { transform: scaleY(.84); } 28% { transform: scaleY(.68); }
+    40% { transform: scaleY(.52); fill: var(--green); }
+    48%, 66% { transform: scaleY(.4); fill: var(--ochre); }
+    78%, 100% { transform: scaleY(1); fill: var(--green); }
+}
+.slide.visible .sim .alert { animation: alertCycle 7s ease infinite .6s; }
+@keyframes alertCycle { 0%, 46% { opacity: 0; transform: scale(.6); } 50%, 68% { opacity: 1; transform: none; } 72%, 100% { opacity: 0; } }
+.slide.visible .sim .rtruck { animation: truckCycle 7s ease-in-out infinite .6s; }
+@keyframes truckCycle { 0%, 52% { opacity: 0; transform: translateX(120px); } 60%, 72% { opacity: 1; transform: none; } 82%, 100% { opacity: 0; transform: translateX(-60px); } }
+/* simulación 2: cajas que caen en proporción a las ventas */
+.sim .sale { fill: var(--green); opacity: .85; transform-box: fill-box; transform-origin: center bottom; }
+.slide.visible .sim .sale { animation: growY .9s var(--ease) both .4s; }
+.slide.visible .sim .pbox { animation: boxCycle 6s ease infinite; animation-delay: var(--d); }
+@keyframes boxCycle { 0% { opacity: 0; transform: translateY(-120px); } 9% { opacity: 1; transform: none; } 80% { opacity: 1; transform: none; } 92%, 100% { opacity: 0; transform: none; } }
+
+/* ===========================================
+   09 · PDCA: rueda con punto orbitando y fases que se encienden
+   =========================================== */
+.pdca { display: grid; height: 100%; grid-template-columns: 1fr 500px 1fr; grid-template-rows: 1fr 1fr; column-gap: 34px; row-gap: 30px; }
+.phase { display: grid; grid-template-columns: 96px 1fr; align-items: center; background: #fff; padding: 30px 36px; }
+.phase .L { font: 500 90px/0.9 var(--f-display); color: var(--ph); }
+.phase h3 { font: 600 32px/1.1 var(--f-body); }
+.phase ul { list-style: none; margin-top: 12px; }
+.phase li { position: relative; padding-left: 22px; margin-top: 8px; font: 400 24px/1.35 var(--f-body); color: var(--ink-2); }
+.phase li::before { content: ""; position: absolute; left: 0; top: 14px; width: 8px; height: 8px; background: var(--ph); }
+.ph-p { --ph: var(--ochre); grid-area: 1 / 1; --pd: 0s; }
+.ph-d { --ph: var(--navy-2); grid-area: 1 / 3; --pd: -6s; }
+.ph-c { --ph: var(--green); grid-area: 2 / 3; --pd: -4s; }
+.ph-a { --ph: var(--brick); grid-area: 2 / 1; --pd: -2s; }
+.slide.visible .phase { animation: phaseOn 8s linear infinite; animation-delay: var(--pd); }
+@keyframes phaseOn {
+    0%, 24% { transform: translateY(-6px); box-shadow: 0 22px 44px -18px rgba(13,24,56,.4), 0 0 0 3px var(--ph); background: #fff; }
+    30%, 100% { transform: none; box-shadow: var(--card-shadow); background: #fff; }
+}
+.wheel { grid-column: 2; grid-row: 1 / 3; align-self: center; position: relative; width: 500px; height: 500px; }
+.wheel svg { display: block; }
+.wheel .arc { fill: none; stroke-width: 54; }
+.wheel .letter { font: 600 36px var(--f-display); fill: #fff; }
+.wheel .orbit-g { transform-box: view-box; transform-origin: 250px 250px; }
+.slide.visible .wheel .orbit-g { animation: spin 8s linear infinite; }
+.slide.visible .wheel .arc { animation: arcOn 8s linear infinite; animation-delay: var(--pd); }
+@keyframes arcOn { 0%, 24% { opacity: 1; } 30%, 100% { opacity: .38; } }
+.wheel .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
+.wheel .center .k { font: 600 17px/1 var(--f-body); letter-spacing: .18em; text-transform: uppercase; color: var(--ochre); }
+.wheel .center .t { margin-top: 10px; width: 250px; font: 500 32px/1.12 var(--f-display); color: var(--ink); }
+.wheel .center .s { margin-top: 10px; font: 400 20px/1.3 var(--f-body); color: var(--ink-2); }
+
+/* ===========================================
+   10 · CRONOGRAMA E INDICADORES
+   =========================================== */
+.block-label { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; }
+.block-label .tag { color: var(--ochre); }
+.block-label .aside { font: 400 21px/1 var(--f-body); color: var(--ink-3); }
+.gantt { display: grid; grid-template-columns: repeat(8, 1fr); column-gap: 8px; }
+.gantt .wk { padding-bottom: 10px; border-bottom: 1px solid var(--rule); font: 500 20px/1 var(--f-body); color: var(--ink-3); letter-spacing: .06em; }
+.gantt .bar { margin-top: 12px; height: 70px; display: flex; align-items: center; padding: 0 22px; color: #fff; font: 600 26px/1 var(--f-body); background: var(--ph); transform-origin: left center; }
+.gantt .del { margin-top: 12px; font: 400 21px/1.32 var(--f-body); color: var(--ink-2); padding-right: 6px; }
+.gantt .resp { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--rule); font: 500 21px/1.3 var(--f-body); color: var(--ink); padding-right: 6px; }
+.gantt .resp::before { content: "Responsable"; display: block; margin-bottom: 4px; font: 600 15px/1 var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+.g-p { --ph: var(--ochre); grid-column: 1 / 3; --gd: .3s; }
+.g-d { --ph: var(--navy-2); grid-column: 3 / 7; --gd: .8s; }
+.g-c { --ph: var(--green); grid-column: 7 / 8; --gd: 1.5s; }
+.g-a { --ph: var(--brick); grid-column: 8 / 9; --gd: 1.9s; }
+.slide.visible .gantt .bar { animation: growX .7s var(--ease) both; animation-delay: var(--gd); }
+.slide.visible .gantt .del, .slide.visible .gantt .resp { animation: riseIn .6s var(--ease) both; animation-delay: calc(var(--gd) + .45s); }
+.kpis-wrap { position: absolute; left: 0; right: 0; bottom: 0; }
+.kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; }
+.kpi { padding: 22px 26px 24px; height: 262px; display: flex; flex-direction: column; justify-content: space-between; }
+.kpi h3 { font: 600 25px/1.25 var(--f-body); }
+.kpi .goal { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font: 500 42px/1 var(--f-display); color: var(--green); }
+.kpi .goal small { flex-basis: 100%; margin-top: 8px; font: 400 19px/1.25 var(--f-body); color: var(--ink-3); }
+.kpi .down { display: inline-block; font: 500 34px/1 var(--f-body); }
+.slide.visible .kpi { animation: riseIn .6s var(--ease) both; animation-delay: calc(var(--k) * .1s + 2.3s); }
+.slide.visible .kpi .down { animation: bob 1.6s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(6px); } }
+
+/* ===========================================
+   11 · CONCLUSIONES con escena de cierre (tiendas abastecidas)
+   =========================================== */
+.slide.content.dark {
+    background:
+        linear-gradient(rgba(255,255,255,.14), rgba(255,255,255,.14)) no-repeat 110px 1002px / 1700px 1px,
+        radial-gradient(1000px 700px at 100% 100%, rgba(43,80,230,.14), transparent 60%),
+        var(--navy);
+    color: #fff;
+}
+.dark::before, .dark::after { color: #8a96bb !important; }
+.dark .eyebrow { color: var(--ochre-lt); }
+.dark h2 { color: #fff; }
+.concl { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 24px 40px; height: 500px; }
+.cc { display: grid; grid-template-columns: 76px 1fr; padding: 28px 40px 0 0; border-top: 1px solid rgba(255,255,255,.22); }
+.cc .n { font: 500 50px/1 var(--f-display); color: var(--ochre-lt); }
+.cc h3 { font: 500 38px/1.15 var(--f-display); color: #fff; }
+.cc p { margin-top: 12px; font: 400 25px/1.4 var(--f-body); color: #c0cae6; }
+.thanks { position: absolute; left: 0; bottom: 24px; font: italic 400 46px/1 var(--f-display); color: var(--ochre-lt); }
+.end-scene { position: absolute; right: 0; bottom: 0; width: 1000px; height: 190px; }
+.end-scene .road { stroke: #1d2f66; stroke-width: 18; stroke-linecap: round; }
+.end-scene .lane { stroke: rgba(255,210,63,.55); stroke-width: 2.5; stroke-dasharray: 10 12; animation: roadFlow 1.4s linear infinite; }
+
+/* ===========================================
+   CONTROLES FUERA DEL ESCENARIO: camión de progreso y modo edición
+   =========================================== */
+.road-progress { position: fixed; left: 0; right: 0; bottom: 0; height: 30px; z-index: 1000; pointer-events: none; }
+.road-progress::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(43,80,230,.25); }
+.road-progress .fill { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--ochre); transition: width .8s var(--ease); }
+.road-progress .trk { position: absolute; bottom: 3px; left: 0; width: 44px; height: 24px; transition: left .8s var(--ease); --cargo: #fff; --cab: #2b50e6; --wheel: #0d1838; --line: #0d1838; --glass: #cbd8f2; }
+.edit-badge { position: fixed; top: 14px; left: 14px; z-index: 1001; font: 600 14px/1 var(--f-body); letter-spacing: .1em; text-transform: uppercase; background: var(--ochre); color: #fff; padding: 8px 12px; display: none; }
+body.editing .edit-badge { display: block; }
+body.editing [contenteditable="true"] { outline: 1px dashed rgba(43,80,230,.7); outline-offset: 4px; cursor: text; }
+
+/* ===========================================
+   TARJETAS REDONDEADAS + INSIGNIAS CON ÍCONO + LOGO UTP
+   =========================================== */
+:root { --radius: 22px; --card-shadow: 0 1px 2px rgba(13,24,56,.06), 0 14px 34px -18px rgba(13,24,56,.28); }
+.mv-card, .links .key, .cats, .erp, .chip, .fcard, .phase, .kpi, .figure {
+    border-radius: var(--radius); border: 1px solid rgba(13,24,56,.07); box-shadow: var(--card-shadow); background-clip: padding-box;
+}
+.mv-card, .fcard, .phase, .kpi, .chip { background: #fff; border-top: 1px solid rgba(13,24,56,.07); border-left: 1px solid rgba(13,24,56,.07); }
+.erp, .links .key { border-color: transparent; }
+.figure { overflow: hidden; }
+.gantt .bar { border-radius: 14px; }
+.badge {
+    --c: var(--accent-c, #2b50e6);
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 52px; height: 52px; border-radius: 16px; color: var(--c);
+    background: color-mix(in srgb, var(--c) 13%, transparent);
+}
+.badge svg { width: 28px; height: 28px; }
+.badge.sm { width: 40px; height: 40px; border-radius: 12px; }
+.badge.sm svg { width: 22px; height: 22px; }
+.card-top { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; }
+.card-top .tag { margin: 0; }
+.mv-card .card-top { margin-bottom: 26px; }
+.fcard .card-top { margin-bottom: 4px; }
+.kpi .badge { margin-bottom: 4px; }
+.chip { gap: 16px; padding: 0 26px 0 12px; }
+.chip .badge { --c: #e2483d; }
+.fcard .badge { --c: #0f9d6c; }
+.kpi { --accent-c: #0f9d6c; }
+.kpi.bad { --accent-c: #e2483d; }
+.kpi.ok  { --accent-c: #2b50e6; }
+.mv-card .badge { --c: #2b50e6; }
+/* Logo UTP */
+.utp-plate { display: inline-flex; align-items: center; background: #fff; border-radius: 14px; padding: 12px 18px; box-shadow: 0 10px 30px -14px rgba(0,0,0,.5); }
+.utp-plate svg { display: block; height: 46px; width: 208px; }
+.utp-mini { position: absolute; top: 62px; right: var(--pad-x); height: 32px; width: 145px; }
+.dark .utp-mini-plate { position: absolute; top: 54px; right: var(--pad-x); padding: 8px 12px; border-radius: 12px; background: #fff; }
+.dark .utp-mini-plate svg { display: block; height: 30px; width: 136px; }
+.kpi h3 { min-height: 2.4em; }
+@media (prefers-reduced-motion: reduce) { .ov .tok { display: none; } }
+@media print { .ov .tok { display: none; } }
+/* === AJUSTES DEL TEMA === */
+h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
+.cover h1 { font-size: 96px; line-height: 1; }
+.eyebrow, .tag, .cover-top .uni { font-stretch: 115%; }
+.cover-sub, .thanks { font-style: normal; font-weight: 500; }
+.mv-card blockquote { font-style: normal; font-weight: 400; font-size: 32px; }
+.stat .num, .phase .L, .effect .n, .cc .n, .actions li::before { font-weight: 900; font-stretch: 112%; }
+.cc h3, .links .key p, .erp .t, .wheel .center .t { font-weight: 700; font-stretch: 108%; }
+.formula { font-style: normal; }
+.formula { font-size: 25px; } .formula .op { font-size: 27px; } .frac { font-size: 20px; }
+.stats { grid-template-columns: repeat(3, 1fr); }
+</style>
+</head>
+<body>
+
+<!-- ===========================================
+     ÍCONOS REUTILIZABLES (camión, tienda, almacén, caja, persona, pin)
+     Los colores salen de variables CSS (.on-light / .on-dark)
+     =========================================== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+        <symbol id="i-truck" viewBox="0 0 96 52">
+            <rect x="3" y="5" width="57" height="35" rx="3" style="fill:var(--cargo);stroke:var(--line)" stroke-width="2.5"/>
+            <path d="M60 15h18l13 14v11H60z" style="fill:var(--cab);stroke:var(--line)" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M66 19h10l9 10H66z" style="fill:var(--glass)"/>
+            <circle cx="21" cy="42" r="8.5" style="fill:var(--wheel)"/><circle cx="21" cy="42" r="3" fill="#fff"/>
+            <circle cx="76" cy="42" r="8.5" style="fill:var(--wheel)"/><circle cx="76" cy="42" r="3" fill="#fff"/>
+        </symbol>
+        <symbol id="i-store" viewBox="0 0 120 100">
+            <rect x="12" y="34" width="96" height="63" style="fill:var(--wall);stroke:var(--line)" stroke-width="3"/>
+            <path d="M6 34 L16 6 H104 L114 34 Z" style="fill:var(--awning);stroke:var(--line)" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M38 8 L35 32 M60 8 V32 M82 8 L85 32" style="stroke:var(--awning2)" stroke-width="7" opacity=".5"/>
+            <rect x="22" y="48" width="40" height="30" style="fill:var(--win);stroke:var(--line)" stroke-width="2.5"/>
+            <rect x="72" y="50" width="26" height="47" style="fill:var(--door)"/>
+        </symbol>
+        <symbol id="i-wh" viewBox="0 0 200 140">
+            <path d="M6 52 L100 8 L194 52 V136 H6 Z" style="fill:var(--wall);stroke:var(--line)" stroke-width="3" stroke-linejoin="round"/>
+            <rect x="48" y="70" width="104" height="66" style="fill:var(--door2);stroke:var(--line)" stroke-width="3"/>
+            <path d="M48 83H152M48 96H152M48 109H152M48 122H152" style="stroke:var(--line)" stroke-width="2" opacity=".45"/>
+            <rect x="78" y="34" width="44" height="14" rx="3" style="fill:var(--sign)"/>
+        </symbol>
+        <symbol id="i-box" viewBox="0 0 40 36">
+            <rect x="2" y="3" width="36" height="31" rx="2" fill="#c99a52" stroke="#8a6326" stroke-width="2"/>
+            <path d="M2 13H38" stroke="#8a6326" stroke-width="2"/>
+            <rect x="16" y="3" width="8" height="10" fill="#e8c88d"/>
+        </symbol>
+        <symbol id="i-person" viewBox="0 0 30 60">
+            <circle cx="15" cy="10" r="8.5" style="fill:var(--body)"/>
+            <path d="M3 59 V33 a12 12 0 0 1 24 0 V59 Z" style="fill:var(--body)"/>
+        </symbol>
+        <!-- Íconos: Lucide (lucide.dev, licencia ISC) -->
+        <symbol id="ic-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <circle cx="12" cy="12" r="6" />
+  <circle cx="12" cy="12" r="2" /></symbol>
+        <symbol id="ic-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+  <circle cx="12" cy="12" r="3" /></symbol>
+        <symbol id="ic-triangle-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+  <path d="M12 9v4" />
+  <path d="M12 17h.01" /></symbol>
+        <symbol id="ic-equal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" x2="19" y1="9" y2="9" />
+  <line x1="5" x2="19" y1="15" y2="15" /></symbol>
+        <symbol id="ic-alarm-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8" />
+  <path d="M12 9v4l2 2" />
+  <path d="M5 3 2 6" />
+  <path d="m22 6-3-3" />
+  <path d="M6.38 18.7 4 21" />
+  <path d="M17.64 18.67 20 21" /></symbol>
+        <symbol id="ic-split" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5" />
+  <path d="M8 3H3v5" />
+  <path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3" />
+  <path d="m15 9 6-6" /></symbol>
+        <symbol id="ic-package-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14" />
+  <path d="m7.5 4.27 9 5.15" />
+  <polyline points="3.29 7 12 12 20.71 7" />
+  <line x1="12" x2="12" y1="22" y2="12" />
+  <path d="m17 13 5 5m-5 0 5-5" /></symbol>
+        <symbol id="ic-hourglass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14" />
+  <path d="M5 2h14" />
+  <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" />
+  <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" /></symbol>
+        <symbol id="ic-file-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+  <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+  <path d="m9 15 2 2 4-4" /></symbol>
+        <symbol id="ic-timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="10" x2="14" y1="2" y2="2" />
+  <line x1="12" x2="15" y1="14" y2="11" />
+  <circle cx="12" cy="14" r="8" /></symbol>
+        <!-- Logo oficial UTP (tomado del encabezado de utp.edu.pe) -->
+        <symbol id="utp-logo" viewBox="0 0 140 31"><path d="M101.422 22.0937H101.614V20.1028H102.676V25.6588H101.658V25.3H101.466C101.254 25.5681 100.919 25.7591 100.373 25.7591C99.3412 25.7591 98.719 24.8775 98.719 23.693C98.719 22.5085 99.3412 21.6268 100.373 21.6268C100.907 21.6345 101.217 21.8178 101.422 22.0937ZM101.658 23.7007C101.658 23.0795 101.369 22.5297 100.7 22.5297C100.032 22.5297 99.7662 23.0486 99.7662 23.7007C99.7662 24.3528 100.063 24.8794 100.7 24.8794C101.338 24.8794 101.658 24.32 101.658 23.7007Z" fill="black"/>
+        <path d="M107.073 23.8207H104.28C104.311 24.494 104.623 24.8779 105.237 24.8779C105.639 24.8779 105.867 24.7312 105.965 24.4631H107.042C106.884 25.2521 106.277 25.7653 105.222 25.7653C103.985 25.7653 103.233 24.9377 103.233 23.6837C103.233 22.4297 103.998 21.633 105.199 21.633C106.399 21.633 107.058 22.4278 107.081 23.4985L107.073 23.8207ZM104.318 23.1088H105.988C105.969 22.9123 105.874 22.7311 105.723 22.6049C105.573 22.4787 105.379 22.4178 105.183 22.4355C104.982 22.419 104.782 22.4788 104.621 22.6034C104.461 22.7279 104.353 22.9081 104.318 23.1088Z" fill="black"/>
+        <path d="M108.679 20.1028V25.6588H107.616V20.1028H108.679Z" fill="black"/>
+        <path d="M113.486 20.2025C114.731 20.2025 115.445 20.8449 115.445 21.9388C115.445 23.0326 114.731 23.7078 113.486 23.7078H112.146V25.6582H111.017V20.2025H113.486ZM113.327 22.7104C114.024 22.7104 114.285 22.4423 114.285 21.96C114.285 21.4777 114.026 21.2095 113.327 21.2095H112.142V22.7104H113.327Z" fill="black"/>
+        <path d="M119.318 23.8206H116.524C116.555 24.4939 116.867 24.8778 117.482 24.8778C117.884 24.8778 118.112 24.7312 118.209 24.463H119.287C119.128 25.2521 118.521 25.7652 117.466 25.7652C116.23 25.7652 115.477 24.9376 115.477 23.6836C115.477 22.4297 116.243 21.6329 117.443 21.6329C118.644 21.6329 119.302 22.4278 119.325 23.4984L119.318 23.8206ZM116.563 23.1088H118.232C118.223 23.0113 118.195 22.9166 118.15 22.8301C118.105 22.7435 118.043 22.6667 117.969 22.6042C117.894 22.5417 117.808 22.4946 117.715 22.4657C117.622 22.4367 117.525 22.4264 117.428 22.4355C117.227 22.4194 117.026 22.4794 116.867 22.6038C116.707 22.7283 116.598 22.9083 116.563 23.1088Z" fill="black"/>
+        <path d="M122.496 22.7271H122.113C121.291 22.7271 120.92 23.1554 120.92 23.9445V25.6576H119.857V21.7317H120.882V22.185H121.073C121.196 21.9921 121.498 21.7413 122.12 21.7413H122.486L122.496 22.7271Z" fill="black"/>
+        <path d="M123.907 21.7329V23.9592C123.907 24.5109 124.173 24.8177 124.672 24.8177C125.212 24.8177 125.538 24.3508 125.538 23.8222V21.7329H126.6V25.6588H125.568V25.3H125.377C125.141 25.6048 124.785 25.7591 124.291 25.7591C123.313 25.7591 122.85 25.1534 122.85 24.1444V21.7329H123.907ZM125.128 21.2121H124.196L124.893 20.1028H126.016L125.128 21.2121Z" fill="black"/>
+        <path d="M102.997 13.697H101.314V18.1476H100.183V13.697H98.5V12.6861H102.997V13.697Z" fill="black"/>
+        <path d="M106.27 16.3045H103.479C103.509 16.9759 103.819 17.3598 104.436 17.3598C104.838 17.3598 105.066 17.2131 105.165 16.9469H106.241C106.082 17.734 105.475 18.2472 104.42 18.2472C103.176 18.2472 102.424 17.4196 102.424 16.1656C102.424 14.9116 103.189 14.1168 104.388 14.1168C105.586 14.1168 106.247 14.9116 106.27 15.9823V16.3045ZM103.517 15.5926H105.184C105.175 15.4952 105.148 15.4005 105.102 15.3139C105.057 15.2274 104.995 15.1506 104.921 15.0881C104.846 15.0256 104.76 14.9785 104.667 14.9495C104.574 14.9206 104.477 14.9103 104.38 14.9194C104.179 14.9029 103.979 14.9628 103.819 15.0873C103.659 15.2119 103.552 15.3921 103.517 15.5926Z" fill="black"/>
+        <path d="M110.45 16.8235C110.353 17.6723 109.648 18.2472 108.668 18.2472C107.464 18.2472 106.704 17.4273 106.704 16.181C106.704 14.9348 107.47 14.1168 108.668 14.1168C109.648 14.1168 110.322 14.6666 110.422 15.4672H109.367C109.283 15.1701 109.062 15.0081 108.676 15.0081C108.017 15.0081 107.766 15.5367 107.766 16.1656C107.766 16.7945 108.025 17.3617 108.676 17.3617C109.101 17.3617 109.344 17.1688 109.405 16.8254L110.45 16.8235Z" fill="black"/>
+        <path d="M113.68 18.1469V15.9206C113.68 15.3708 113.414 15.064 112.914 15.064C112.375 15.064 112.049 15.5309 112.049 16.0595V18.1469H110.987V14.2152H112.011V14.574H112.202C112.438 14.2692 112.794 14.1168 113.288 14.1168C114.266 14.1168 114.729 14.7207 114.729 15.7296V18.1469H113.68Z" fill="black"/>
+        <path d="M119.316 16.181C119.316 17.4118 118.551 18.2472 117.299 18.2472C116.047 18.2472 115.281 17.4118 115.281 16.181C115.281 14.9502 116.07 14.1168 117.299 14.1168C118.528 14.1168 119.316 14.9502 119.316 16.181ZM118.254 16.181C118.254 15.5541 117.967 15.01 117.297 15.01C116.627 15.01 116.339 15.5541 116.339 16.181C116.339 16.808 116.634 17.3598 117.297 17.3598C117.959 17.3598 118.254 16.8157 118.254 16.181Z" fill="black"/>
+        <path d="M120.93 12.5876V18.1475H119.867V12.5876H120.93Z" fill="black"/>
+        <path d="M125.517 16.1821C125.517 17.4129 124.751 18.2482 123.499 18.2482C122.247 18.2482 121.481 17.4129 121.481 16.1821C121.481 14.9513 122.27 14.1179 123.499 14.1179C124.728 14.1179 125.517 14.9513 125.517 16.1821ZM124.454 16.1821C124.454 15.5551 124.167 15.0111 123.497 15.0111C122.827 15.0111 122.54 15.5551 122.54 16.1821C122.54 16.8091 122.835 17.3608 123.497 17.3608C124.16 17.3608 124.454 16.8168 124.454 16.1821ZM123.924 13.6973H122.992L123.689 12.59H124.81L123.924 13.6973Z" fill="black"/>
+        <path d="M129.834 14.2152V17.9559C129.834 19.0729 129.029 19.7616 127.877 19.7616C126.809 19.7616 126.087 19.3024 126.005 18.4382H127.058C127.111 18.7584 127.377 18.9205 127.862 18.9205C128.53 18.9205 128.773 18.4613 128.773 17.8633V17.6337H128.581C128.407 17.8787 128.111 18.0851 127.565 18.0851C126.525 18.0851 125.865 17.2672 125.865 16.1039C125.865 14.9406 126.533 14.1168 127.573 14.1168C128.118 14.1168 128.467 14.3387 128.618 14.574H128.809V14.2152H129.834ZM128.809 16.1039C128.809 15.4923 128.484 15.01 127.852 15.01C127.253 15.01 126.92 15.4692 126.92 16.1039C126.92 16.7386 127.253 17.19 127.852 17.19C128.484 17.19 128.809 16.7019 128.809 16.1039Z" fill="black"/>
+        <path d="M130.655 13.5437V12.5791H131.733V13.5437H130.655ZM131.725 18.1486H130.662V14.217H131.725V18.1486Z" fill="black"/>
+        <path d="M136.016 16.8235C135.916 17.6723 135.212 18.2472 134.233 18.2472C133.027 18.2472 132.269 17.4273 132.269 16.181C132.269 14.9348 133.035 14.1168 134.233 14.1168C135.212 14.1168 135.888 14.6666 135.985 15.4672H134.93C134.848 15.1701 134.628 15.0081 134.241 15.0081C133.581 15.0081 133.33 15.5367 133.33 16.1656C133.33 16.7945 133.588 17.3617 134.241 17.3617C134.666 17.3617 134.907 17.1688 134.969 16.8254L136.016 16.8235Z" fill="black"/>
+        <path d="M138.988 17.8112H138.797C138.66 17.9625 138.49 18.0804 138.301 18.156C138.112 18.2315 137.908 18.2627 137.705 18.2472C136.825 18.2472 136.325 17.6337 136.325 16.9392C136.325 16.3257 136.756 15.6312 137.91 15.6312H138.948V15.5309C138.948 15.1258 138.722 14.9194 138.259 14.9194C137.834 14.9194 137.629 15.0718 137.598 15.3399H136.545C136.566 14.5818 137.265 14.1168 138.205 14.1168C139.26 14.1168 139.972 14.5374 139.972 15.5926V18.1469H138.988V17.8112ZM138.942 16.5707V16.3257H138.109C137.654 16.3257 137.38 16.4955 137.38 16.8543C137.38 17.2131 137.639 17.3983 138.071 17.3983C138.184 17.4084 138.298 17.3943 138.405 17.3571C138.513 17.3198 138.611 17.2602 138.694 17.1822C138.777 17.1041 138.842 17.0093 138.886 16.9039C138.931 16.7986 138.952 16.685 138.95 16.5707H138.942Z" fill="black"/>
+        <path d="M103.256 5.13277V8.5802C103.256 9.93062 102.442 10.6907 100.976 10.6907C99.5094 10.6907 98.713 9.93448 98.713 8.5802V5.13277H99.8445V8.55705C99.8445 9.23033 100.254 9.67404 100.993 9.67404C101.732 9.67404 102.132 9.23033 102.132 8.55705V5.13277H103.256ZM106.645 10.5923V8.36606C106.645 7.81625 106.378 7.50951 105.879 7.50951C105.339 7.50951 105.013 7.97637 105.013 8.50496V10.5923H103.955V6.66067H104.981V7.02143H105.172C105.408 6.71469 105.766 6.56228 106.26 6.56228C107.238 6.56228 107.701 7.16612 107.701 8.17507V10.5923H106.645ZM108.408 5.98932V5.02473H109.486V5.98932H108.408ZM109.478 10.5923H108.415V6.66067H109.478V10.5923ZM110.014 6.66067H111.099L111.905 9.6451H112.231L112.997 6.67032H114.101L112.978 10.602H111.132L110.014 6.66067ZM118.055 8.74997H115.25C115.281 9.42132 115.591 9.80523 116.207 9.80523C116.609 9.80523 116.837 9.65861 116.937 9.39045H118.014C117.856 10.1795 117.249 10.6907 116.192 10.6907C114.953 10.6907 114.201 9.86503 114.201 8.61107C114.201 7.3571 114.957 6.55843 116.165 6.55843C117.373 6.55843 118.026 7.35325 118.049 8.42394L118.055 8.74997ZM115.298 8.0381H116.973C116.954 7.84139 116.859 7.66019 116.708 7.53406C116.557 7.40793 116.362 7.34709 116.167 7.36482C115.964 7.34528 115.761 7.40378 115.599 7.52862C115.436 7.65346 115.327 7.83542 115.292 8.0381H115.298ZM121.29 7.65227H120.907C120.088 7.65227 119.715 8.08054 119.715 8.86765V10.5885H118.652V6.66067H119.676V7.10438H119.868C119.99 6.92111 120.295 6.66067 120.917 6.66067H121.281L121.29 7.65227ZM123.986 7.73522C123.934 7.469 123.698 7.38411 123.356 7.38411C123.013 7.38411 122.781 7.4825 122.781 7.71979C122.781 7.95708 122.933 7.98794 123.199 8.04196L123.905 8.14807C124.642 8.26382 125.15 8.62264 125.15 9.40975C125.15 10.0676 124.566 10.6869 123.427 10.6869C122.242 10.6869 121.671 10.1679 121.589 9.34994H122.644C122.697 9.70877 122.971 9.86117 123.409 9.86117C123.848 9.86117 124.085 9.71648 124.085 9.4329C124.085 9.14931 123.911 9.06635 123.522 8.9969L122.757 8.87536C122.14 8.75961 121.707 8.46252 121.707 7.78924C121.707 7.11596 122.226 6.55843 123.381 6.55843C124.361 6.55843 124.952 7.033 125.037 7.73522H123.986ZM125.709 5.98546V5.02087H126.788V5.98546H125.709ZM126.781 10.5885H125.703V6.66067H126.767L126.781 10.5885ZM130.031 7.02143H130.223V5.03245H131.285V10.5923H130.261V10.2335H130.07C129.857 10.4997 129.524 10.6907 128.977 10.6907C127.945 10.6907 127.321 9.81101 127.321 8.6265C127.321 7.44199 127.943 6.55843 128.975 6.55843C129.515 6.55843 129.825 6.75134 130.031 7.02143ZM130.267 8.6265C130.267 8.00724 129.978 7.45742 129.31 7.45742C128.642 7.45742 128.375 7.97637 128.375 8.6265C128.375 9.27663 128.67 9.80523 129.31 9.80523C129.949 9.80523 130.267 9.24577 130.267 8.6265ZM134.509 10.2547H134.318C134.181 10.4063 134.011 10.5244 133.821 10.6C133.632 10.6755 133.428 10.7066 133.225 10.6907C132.344 10.6907 131.843 10.0792 131.843 9.38467C131.843 8.77119 132.275 8.07669 133.43 8.07669H134.469V7.97637C134.469 7.57124 134.241 7.36482 133.778 7.36482C133.353 7.36482 133.148 7.51723 133.118 7.78538H132.063C132.086 7.02914 132.784 6.56228 133.726 6.56228C134.781 6.56228 135.495 6.98284 135.495 8.0381V10.5923H134.509V10.2547ZM134.463 9.01619V8.77119H133.629C133.173 8.77119 132.899 8.94096 132.899 9.29978C132.899 9.65861 133.158 9.83802 133.59 9.83802C133.702 9.84716 133.815 9.83262 133.921 9.79533C134.028 9.75804 134.125 9.69882 134.207 9.62146C134.289 9.54411 134.355 9.45031 134.399 9.34609C134.443 9.24186 134.465 9.1295 134.463 9.01619ZM138.746 7.02143H138.937V5.03245H140V10.5923H138.989V10.2335H138.798C138.585 10.4997 138.25 10.6907 137.703 10.6907C136.671 10.6907 136.047 9.81101 136.047 8.6265C136.047 7.44199 136.657 6.55843 137.689 6.55843C138.223 6.55843 138.541 6.75134 138.746 7.02143ZM138.989 8.6265C138.989 8.00724 138.7 7.45742 138.032 7.45742C137.364 7.45742 137.098 7.97637 137.098 8.6265C137.098 9.27663 137.394 9.80523 138.032 9.80523C138.669 9.80523 138.989 9.24577 138.989 8.6265Z" fill="black"/>
+        <path d="M30.5661 0H0V30.8012H30.5661V0Z" fill="#D3052D"/>
+        <path d="M18.5086 6.84479H23.7733V20.8178L20.4231 23.9546H10.1463L6.79602 20.8178V6.84479H12.0607V19.1278L12.7787 19.8513H17.7945L18.5124 19.1278L18.5086 6.84479Z" fill="white"/>
+        <path d="M61.1344 30.8012V0L30.5683 0V30.8012L61.1344 30.8012Z" fill="black"/>
+        <path d="M43.2166 23.9546V10.9462H37.3584V6.84479H54.3415V10.9462H48.4832V23.9546H43.2166Z" fill="white"/>
+        <path d="M91.7005 0H61.1344V30.8012H91.7005V0Z" fill="#D3052D"/>
+        <path d="M73.1909 19.2745V23.9546H67.9261V6.84479H81.7963L84.9073 9.73855V16.3749L81.7963 19.2687L73.1909 19.2745ZM78.9246 10.9616H73.1909V15.1846H78.9246L79.6406 14.4689V11.6851L78.9246 10.9616Z" fill="white"/></symbol>
+        <symbol id="i-pin" viewBox="0 0 40 52">
+            <path d="M20 50 C20 50 4 31 4 19 a16 16 0 0 1 32 0 C36 31 20 50 20 50Z" fill="#2b50e6"/>
+            <circle cx="20" cy="19" r="6.5" fill="#fff"/>
+        </symbol>
+    </defs>
+</svg>
+
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<!-- ===================== 01 · PORTADA ===================== -->
+<section class="slide cover active" data-n="01" aria-label="Portada">
+    <div class="cover-top reveal" style="--i:0">
+        <span class="utp-plate"><svg viewBox="0 0 140 31" role="img" aria-label="Universidad Tecnológica del Perú"><use href="#utp-logo"/></svg></span>
+        <p class="fac">Facultad de Ingeniería · Ingeniería de Sistemas</p>
+    </div>
+    <div class="cover-main">
+        <p class="eyebrow reveal" style="--i:1">Proyecto final · Teoría General de Sistemas</p>
+        <h1 class="reveal" style="--i:2">Reposición y distribución de mercadería en Compuusa</h1>
+        <p class="cover-sub reveal" style="--i:3">Análisis situacional y propuesta de mejora</p>
+    </div>
+
+    <!-- Escena: el almacén de la sucursal abastece a sus tiendas (bucle continuo) -->
+    <svg class="cover-scene scene on-dark reveal" style="--i:3" viewBox="0 0 780 560" width="780" height="560" aria-hidden="true">
+        <circle class="orbit" cx="390" cy="290" r="268"/>
+        <circle cx="390" cy="290" r="60" fill="none" stroke="#ffd23f" stroke-width="2" opacity="0">
+            <animate attributeName="r" values="70;270" dur="4s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values=".45;0" dur="4s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="390" cy="290" r="60" fill="none" stroke="#ffd23f" stroke-width="2" opacity="0">
+            <animate attributeName="r" values="70;270" dur="4s" begin="2s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values=".45;0" dur="4s" begin="2s" repeatCount="indefinite"/>
+        </circle>
+        <!-- caminos -->
+        <path id="r1" class="road" d="M300 262 C 240 262, 250 110, 192 110"/>
+        <path id="r2" class="road" d="M480 262 C 540 262, 530 110, 588 110"/>
+        <path id="r3" class="road" d="M300 318 C 240 318, 250 485, 192 485"/>
+        <path id="r4" class="road" d="M480 318 C 540 318, 530 485, 588 485"/>
+        <path class="lane" d="M300 262 C 240 262, 250 110, 192 110"/>
+        <path class="lane" d="M480 262 C 540 262, 530 110, 588 110"/>
+        <path class="lane" d="M300 318 C 240 318, 250 485, 192 485"/>
+        <path class="lane" d="M480 318 C 540 318, 530 485, 588 485"/>
+        <!-- tiendas (con ventana que se enciende al llegar el camión) -->
+        <use href="#i-store" x="80" y="40" width="120" height="100"/>
+        <use href="#i-store" x="580" y="40" width="120" height="100"/>
+        <use href="#i-store" x="80" y="420" width="120" height="100"/>
+        <use href="#i-store" x="580" y="420" width="120" height="100"/>
+        <g fill="#ffd23f">
+            <rect x="102" y="88" width="40" height="30" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.7;.76;.94;1" dur="4.8s" begin="0s" repeatCount="indefinite"/></rect>
+            <rect x="602" y="88" width="40" height="30" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.7;.76;.94;1" dur="4.8s" begin="1.2s" repeatCount="indefinite"/></rect>
+            <rect x="102" y="468" width="40" height="30" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.7;.76;.94;1" dur="4.8s" begin="2.4s" repeatCount="indefinite"/></rect>
+            <rect x="602" y="468" width="40" height="30" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.7;.76;.94;1" dur="4.8s" begin="3.6s" repeatCount="indefinite"/></rect>
+        </g>
+        <!-- camiones -->
+        <g opacity="0"><g transform="scale(-1,1)"><use href="#i-truck" x="-32" y="-38" width="64" height="35"/></g>
+            <animateMotion dur="4.8s" begin="0s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.72;1" calcMode="linear"><mpath href="#r1"/></animateMotion>
+            <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.08;.72;.8;1" dur="4.8s" begin="0s" repeatCount="indefinite"/></g>
+        <g opacity="0"><use href="#i-truck" x="-32" y="-38" width="64" height="35"/>
+            <animateMotion dur="4.8s" begin="1.2s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.72;1" calcMode="linear"><mpath href="#r2"/></animateMotion>
+            <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.08;.72;.8;1" dur="4.8s" begin="1.2s" repeatCount="indefinite"/></g>
+        <g opacity="0"><g transform="scale(-1,1)"><use href="#i-truck" x="-32" y="-38" width="64" height="35"/></g>
+            <animateMotion dur="4.8s" begin="2.4s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.72;1" calcMode="linear"><mpath href="#r3"/></animateMotion>
+            <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.08;.72;.8;1" dur="4.8s" begin="2.4s" repeatCount="indefinite"/></g>
+        <g opacity="0"><use href="#i-truck" x="-32" y="-38" width="64" height="35"/>
+            <animateMotion dur="4.8s" begin="3.6s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.72;1" calcMode="linear"><mpath href="#r4"/></animateMotion>
+            <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.08;.72;.8;1" dur="4.8s" begin="3.6s" repeatCount="indefinite"/></g>
+        <!-- almacén central -->
+        <use href="#i-wh" x="290" y="215" width="200" height="140"/>
+        <rect x="338" y="285" width="104" height="66" fill="#ffd23f" opacity=".18">
+            <animate attributeName="opacity" values=".1;.35;.1" dur="2.4s" repeatCount="indefinite"/>
+        </rect>
+    </svg>
+
+    <div class="cover-bottom reveal" style="--i:5">
+        <div>
+            <p class="k">Integrantes</p>
+            <div class="team">
+                <div><span>Jordie Roque Yauli</span><small>Coordinador</small></div>
+                <div><span>Fabricio</span><small>Integrante</small></div>
+                <div><span>Jack</span><small>Integrante</small></div>
+                <div><span>Jhos</span><small>Integrante</small></div>
+            </div>
+        </div>
+        <p class="place">Arequipa, Perú — 2026</p>
+    </div>
+</section>
+
+<!-- ===================== 02 · COMPUUSA EN CIFRAS ===================== -->
+<section class="slide content" data-n="02" aria-label="Compuusa en cifras">
+    <svg class="utp-mini" viewBox="0 0 140 31" aria-hidden="true"><use href="#utp-logo"/></svg>
+    <header class="head">
+        <p class="eyebrow reveal" style="--i:0">La empresa</p>
+        <h2 class="reveal" style="--i:1">Compuusa en cifras</h2>
+    </header>
+    <div class="body">
+        <div class="stats">
+            <!-- data-units genera el gráfico de unidades (una figura = una unidad real) -->
+            <div class="stat"><div class="units" data-units="store" data-n="25"></div><span class="num" data-count="25">25</span><span class="lbl">tiendas</span><span class="sub">organizadas por sucursales</span></div>
+            <div class="stat"><div class="units pins" data-units="pin" data-n="5"></div><span class="num" data-count="5">5</span><span class="lbl">ciudades</span><span class="sub">Lima · Arequipa · Cusco · Juliaca · Tacna</span></div>
+            <div class="stat"><div class="units" data-units="wh" data-n="1"></div><span class="num" data-count="1">1</span><span class="lbl">almacén por sucursal</span><span class="sub">distribuye a las tiendas de su zona</span></div>
+        </div>
+        <div class="strip">
+            <div class="cats reveal" style="--i:6">
+                <p class="tag">Retail tecnológico</p>
+                <p>Laptops · Celulares · Accesorios · Partes de computadora · Impresoras</p>
+            </div>
+            <div class="erp reveal" style="--i:7">
+                <p class="t">Sistema ERP</p>
+                <p>Las nuevas reglas de reposición se configuran dentro del sistema</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== 03 · MISIÓN Y VISIÓN ===================== -->
+<section class="slide content" data-n="03" aria-label="Misión y visión">
+    <svg class="utp-mini" viewBox="0 0 140 31" aria-hidden="true"><use href="#utp-logo"/></svg>
+    <header class="head">
+        <p class="eyebrow reveal" style="--i:0">Propuesta del grupo</p>
+        <h2 class="reveal" style="--i:1">Misión y visión</h2>
+    </header>
+    <div class="body">
+        <div class="mv">
+            <article class="mv-card reveal" style="--i:2">
+                <div class="card-top"><span class="badge"><svg aria-hidden="true"><use href="#ic-target"/></svg></span><p class="tag">Misión</p></div>
+                <blockquote>Ofrecer productos tecnológicos originales de las mejores marcas para estudiar, trabajar, crear y entretenerse, con asesoría especializada, soporte técnico y garantía real, para que cada cliente elija <mark class="hl" style="--d:1.2s">el equipo ideal</mark> sin complicaciones.</blockquote>
+            </article>
+            <article class="mv-card reveal" style="--i:3">
+                <div class="card-top"><span class="badge"><svg aria-hidden="true"><use href="#ic-eye"/></svg></span><p class="tag">Visión</p></div>
+                <blockquote>Ser la cadena líder del retail tecnológico en el Perú, llevando innovación a todo el país a través de <mark class="hl" style="--d:2s">nuestra red de tiendas</mark> y nuestros canales digitales.</blockquote>
+            </article>
+        </div>
+        <div class="links">
+            <div class="reveal" style="--i:6"><span class="from">Misión →</span><p>«El equipo ideal» solo es posible si el producto está en la tienda del cliente.</p></div>
+            <div class="reveal" style="--i:8"><span class="from">Visión →</span><p>Una red de 25 tiendas no crece con Excel sueltos y un reparto igual para todas.</p></div>
+            <div class="key reveal" style="--i:10"><p>Mejorar la reposición es condición para cumplir ambas.</p></div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== 04 · EL PROBLEMA (escena animada) ===================== -->
+<section class="slide content" data-n="04" aria-label="El problema">
+    <svg class="utp-mini" viewBox="0 0 140 31" aria-hidden="true"><use href="#utp-logo"/></svg>
+    <header class="head">
+        <p class="eyebrow reveal" style="--i:0">Situación problemática</p>
+        <h2 class="reveal" style="--i:1">Se compra tarde y se reparte por igual</h2>
+    </header>
+    <div class="body">
+        <div class="chips reveal" style="--i:2">
+            <p class="chip"><span class="badge sm"><svg aria-hidden="true"><use href="#ic-triangle-alert"/></svg></span><span class="tag">Causa</span>&nbsp;&nbsp;<span><b>Compra reactiva:</b> se compra cuando ya se agotó</span></p>
+            <p class="chip"><span class="badge sm"><svg aria-hidden="true"><use href="#ic-equal"/></svg></span><span class="tag">Causa</span>&nbsp;&nbsp;<span><b>Reparto uniforme:</b> lo mismo para todas las tiendas</span></p>
+        </div>
+
+        <!-- Escena: filas = tiendas. Y de cada fila: A=90, B=225, C=360 -->
+        <svg class="prob-scene scene on-light" viewBox="0 0 1700 424" width="1700" height="424" role="img" aria-label="El almacén envía lo mismo a tres tiendas: la que vende mucho se queda sin stock y la que vende poco acumula mercadería">
+            <!-- caminos -->
+            <path class="road" d="M196 225 C 262 225, 250 90, 320 90 H 860"/>
+            <path class="road" d="M196 225 H 860"/>
+            <path class="road" d="M196 225 C 262 225, 250 360, 320 360 H 860"/>
+            <path class="lane" d="M320 90 H 840"/><path class="lane" d="M250 225 H 840"/><path class="lane" d="M320 360 H 840"/>
+            <!-- almacén -->
+            <use href="#i-wh" x="0" y="150" width="200" height="140"/>
+            <text class="lbl" x="100" y="320" text-anchor="middle">ALMACÉN</text>
+            <text class="eq" x="560" y="40" text-anchor="middle">= MISMA CANTIDAD PARA CADA TIENDA =</text>
+
+            <!-- camiones (estado final: estacionados frente a cada tienda) -->
+            <use class="truck" href="#i-truck" x="740" y="44" width="88" height="48"/>
+            <use class="truck" href="#i-truck" x="740" y="179" width="88" height="48"/>
+            <use class="truck" href="#i-truck" x="740" y="314" width="88" height="48"/>
+
+            <!-- tiendas -->
+            <use href="#i-store" x="860" y="34" width="132" height="110"/>
+            <use href="#i-store" x="860" y="169" width="132" height="110"/>
+            <use href="#i-store" x="860" y="304" width="132" height="110"/>
+
+            <!-- Fila A: vende mucho → las 3 cajas se venden → AGOTADO → un cliente se va -->
+            <use class="bx sold" href="#i-box" x="1010" y="104" width="40" height="36" style="--d:2.9s"/>
+            <use class="bx sold" href="#i-box" x="1054" y="104" width="40" height="36" style="--d:3.05s"/>
+            <use class="bx sold" href="#i-box" x="1098" y="104" width="40" height="36" style="--d:3.2s"/>
+            <g class="agot"><rect x="1012" y="106" width="128" height="32" rx="16"/><text x="1076" y="128" text-anchor="middle">AGOTADO</text></g>
+            <use class="person" href="#i-person" x="1180" y="82" width="28" height="56" style="--d:.5s"/>
+            <use class="person" href="#i-person" x="1216" y="82" width="28" height="56" style="--d:.6s"/>
+            <use class="person" href="#i-person" x="1252" y="82" width="28" height="56" style="--d:.7s"/>
+            <use class="leave" href="#i-person" x="1288" y="82" width="28" height="56"/>
+            <g class="mk" style="--d:6s"><circle cx="1330" cy="62" r="20"/><text x="1330" y="70" text-anchor="middle">1</text></g>
+
+            <!-- Fila B: vende regular -->
+            <use class="bx" href="#i-box" x="1010" y="239" width="40" height="36" style="--d:2.9s"/>
+            <use class="bx" href="#i-box" x="1054" y="239" width="40" height="36" style="--d:3.05s"/>
+            <use class="bx sold" href="#i-box" x="1098" y="239" width="40" height="36" style="--d:3.2s"/>
+            <use class="person" href="#i-person" x="1180" y="217" width="28" height="56" style="--d:.6s"/>
+
+            <!-- Fila C: vende poco → cajas antiguas + nuevas acumuladas, la garantía corre -->
+            <use class="old" href="#i-box" x="1010" y="374" width="40" height="36"/>
+            <use class="old" href="#i-box" x="1054" y="374" width="40" height="36"/>
+            <use class="old" href="#i-box" x="1098" y="374" width="40" height="36"/>
+            <use class="bx" href="#i-box" x="1010" y="339" width="40" height="36" style="--d:2.9s"/>
+            <use class="bx" href="#i-box" x="1054" y="339" width="40" height="36" style="--d:3.05s"/>
+            <use class="bx" href="#i-box" x="1098" y="339" width="40" height="36" style="--d:3.2s"/>
+            <g class="mk" style="--d:6.4s"><circle cx="1076" cy="312" r="20"/><text x="1076" y="320" text-anchor="middle">2</text></g>
+            <g class="clock"><circle cx="1236" cy="360" r="28"/><line x1="1236" y1="360" x2="1236" y2="342"/><line class="hand" x1="1236" y1="360" x2="1250" y2="368"/></g>
+            <g class="mk" style="--d:6.8s"><circle cx="1284" cy="330" r="20"/><text x="1284" y="338" text-anchor="middle">3</text></g>
+
+            <!-- Etiquetas de demanda por tienda (barras = ventas, sin cifras) -->
+            <text class="row-t" x="1400" y="84">Vende mucho</text><rect class="bar" x="1400" y="100" width="270" height="16" rx="8"/>
+            <text class="row-t" x="1400" y="219">Vende regular</text><rect class="bar" x="1400" y="235" width="150" height="16" rx="8"/>
+            <text class="row-t" x="1400" y="354">Vende poco</text><rect class="bar" x="1400" y="370" width="46" height="16" rx="8"/>
+        </svg>
+
+        <div class="effects">
+            <div class="effect reveal" style="--i:14"><span class="n">1</span><div><h3>Ventas perdidas</h3><p>Se agota donde sí se vende; el cliente compra en la competencia</p></div></div>
+            <div class="effect reveal" style="--i:16"><span class="n">2</span><div><h3>Capital inmovilizado</h3><p>Mercadería acumulada en tiendas donde no rota</p></div></div>
+            <div class="effect reveal" style="--i:18"><span class="n">3</span><div><h3>Garantía vencida</h3><p>Tanto tiempo en stock que ya no se puede reclamar al proveedor</p></div></div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== 05 · ISHIKAWA (figura1-ishikawa.svg incrustada tal cual) ===================== -->
+<section class="slide content fig-slide" data-n="05" aria-label="Diagrama de Ishikawa">
+    <svg class="utp-mini" viewBox="0 0 140 31" aria-hidden="true"><use href="#utp-logo"/></svg>
+    <header class="head">
+        <p class="eyebrow reveal" style="--i:0">Diagnóstico · 6M</p>
+        <h2 class="reveal" style="--i:1">Diagrama de Ishikawa</h2>
+    </header>
+    <div class="body">
+        <div class="fig-layout">
+            <div class="figure ishi reveal" style="--i:2">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 436" width="760" height="436" role="img" aria-label="Diagrama de Ishikawa del proceso de reposición" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" xmlns:c2pa="http://c2pa.org/manifest">
+<rect width="760" height="436" fill="#ffffff"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c9096"/></marker></defs>
+<text x="24" y="32" font-size="15" font-weight="600" text-anchor="start" fill="#1f2328">Seis grupos de causas llevan a una reposición reactiva</text>
+<line x1="24" y1="250" x2="594" y2="250" stroke="#8c9096" stroke-width="1.25" marker-end="url(#arrow)"/>
+<line x1="130" y1="112" x2="210" y2="250" stroke="#8c9096" stroke-width="1.25"/>
+<text x="130" y="100" font-size="13" font-weight="600" text-anchor="middle" fill="#1f2328">Método</text>
+<text x="144" y="150" font-size="11.5" font-weight="400" text-anchor="end" fill="#1f2328">Compra al agotarse</text>
+<text x="161" y="180" font-size="11.5" font-weight="400" text-anchor="end" fill="#1f2328">Propuestas en Excel</text>
+<text x="179" y="210" font-size="11.5" font-weight="400" text-anchor="end" fill="#1f2328">Reparto uniforme</text>
+<line x1="300" y1="112" x2="380" y2="250" stroke="#8c9096" stroke-width="1.25"/>
+<text x="300" y="100" font-size="13" font-weight="600" text-anchor="middle" fill="#1f2328">Mano de obra</text>
+<text x="314" y="150" font-size="11.5" font-weight="400" text-anchor="end" fill="#1f2328">Roles no definidos</text>
+<text x="331" y="180" font-size="11.5" font-weight="400" text-anchor="end" fill="#1f2328">Decide por intuición</text>
+<text x="349" y="210" font-size="11.5" font-weight="400" text-anchor="end" fill="#1f2328">Consultas por WhatsApp</text>
+<line x1="470" y1="112" x2="550" y2="250" stroke="#8c9096" stroke-width="1.25"/>
+<text x="470" y="100" font-size="13" font-weight="600" text-anchor="middle" fill="#1f2328">Medición</text>
+<text x="484" y="150" font-size="11.5" font-weight="400" text-anchor="end" fill="#1f2328">Sin stock mínimo</text>
+<text x="501" y="180" font-size="11.5" font-weight="400" text-anchor="end" fill="#1f2328">Sin ventas por tienda</text>
+<text x="519" y="210" font-size="11.5" font-weight="400" text-anchor="end" fill="#1f2328">No se mide antigüedad</text>
+<line x1="130" y1="388" x2="210" y2="250" stroke="#8c9096" stroke-width="1.25"/>
+<text x="130" y="410" font-size="13" font-weight="600" text-anchor="middle" fill="#1f2328">Maquinaria (sistemas)</text>
+<text x="179" y="290" font-size="11.5" font-weight="400" text-anchor="end" fill="#1f2328">Sin alertas de stock</text>
+<text x="161" y="320" font-size="11.5" font-weight="400" text-anchor="end" fill="#1f2328">Reportes manuales</text>
+<line x1="300" y1="388" x2="380" y2="250" stroke="#8c9096" stroke-width="1.25"/>
+<text x="300" y="410" font-size="13" font-weight="600" text-anchor="middle" fill="#1f2328">Materiales (datos)</text>
+<text x="349" y="290" font-size="11.5" font-weight="400" text-anchor="end" fill="#1f2328">Ventas sin analizar</text>
+<text x="331" y="320" font-size="11.5" font-weight="400" text-anchor="end" fill="#1f2328">Excel por sucursal</text>
+<text x="314" y="350" font-size="11.5" font-weight="400" text-anchor="end" fill="#1f2328">Sin historial</text>
+<line x1="470" y1="388" x2="550" y2="250" stroke="#8c9096" stroke-width="1.25"/>
+<text x="470" y="410" font-size="13" font-weight="600" text-anchor="middle" fill="#1f2328">Medio ambiente</text>
+<text x="519" y="290" font-size="11.5" font-weight="400" text-anchor="end" fill="#1f2328">Modelos se deprecian</text>
+<text x="501" y="320" font-size="11.5" font-weight="400" text-anchor="end" fill="#1f2328">Garantía que expira</text>
+<text x="484" y="350" font-size="11.5" font-weight="400" text-anchor="end" fill="#1f2328">Demanda por zona</text>
+<rect x="596" y="202" width="140" height="96" rx="8" fill="#2f6fde" fill-opacity="0.12" stroke="#2f6fde" stroke-width="2"/>
+<text x="666" y="230" font-size="13" font-weight="600" text-anchor="middle" fill="#1f2328">Reposición</text>
+<text x="666" y="246" font-size="13" font-weight="600" text-anchor="middle" fill="#1f2328">reactiva y</text>
+<text x="666" y="262" font-size="13" font-weight="600" text-anchor="middle" fill="#1f2328">reparto</text>
+<text x="666" y="278" font-size="13" font-weight="600" text-anchor="middle" fill="#1f2328">uniforme</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYToyMWE5M2NlNS02ZmQ4LTQzMzktOTE0My03YzNmMWM4OGYxNWMAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaK90CtbUS6+qieYpsAjtvCwAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDplYWU1YzA1ZC0yMmJlLTRkN2UtYjk1OC0wNGMyZDhhMzVlMDlscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNohYoB606OcX2rfnWbg+/uRwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggLgod+v1gD7S/oGJBAKN5/cFD/hbouGNKZyvQcExo3dakZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaEGubnYgJFXGB5Ctzu/mv38AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIL5GP1bvik8FmRtpkrIvtLVF/BFf4n0rgKhLlP5hIIALZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GRH6Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjIxYTkzY2U1LTZmZDgtNDMzOS05MTQzLTdjM2YxYzg4ZjE1Yy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmZkNzBiOGRiLWY2YTgtNDBhMy04ZWUyLTFiMzI4ZGUyYjJhYXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAuCh36/WAPtL+gYkEAo3n9wUP+Fui4Y0pnK9BwTGjd1qJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg21T9CK9bgWLP2w8r1UMp2fogvW1eSV1mDba/8lwoML+iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggUhc/4XDpCNAcEKSE6DJK7KDzX8CrkNaUvX/dgqUJV750Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQFDSTxUpZs7yXRaOx5yj6ihTC+Hy/QhzcWbjKhNtYVxHhlo1UVy6Dk4VnHd/o7klBwc+Ohu4KOxJnKPyb5T9v9I=</c2pa:manifest></metadata></svg>
+                <!-- Capa de animación (no modifica la figura): espinas clave en ocre y causas que fluyen al efecto -->
+                <svg class="ov" viewBox="0 0 760 436" aria-hidden="true">
+                    <path class="key-bone" d="M130 112 L210 250"/>
+                    <path class="key-bone" d="M470 112 L550 250"/>
+                    <path class="key-bone" d="M300 388 L380 250"/>
+                    <path id="b1" d="M130 112 L210 250 H596" fill="none"/>
+                    <path id="b2" d="M300 112 L380 250 H596" fill="none"/>
+                    <path id="b3" d="M470 112 L550 250 H596" fill="none"/>
+                    <path id="b4" d="M130 388 L210 250 H596" fill="none"/>
+                    <path id="b5" d="M300 388 L380 250 H596" fill="none"/>
+                    <path id="b6" d="M470 388 L550 250 H596" fill="none"/>
+                    <g fill="#2b50e6">
+                        <circle class="tok" r="5"><animateMotion dur="3s" begin="3s;b1e.end+1s" id="b1e" fill="freeze"><mpath href="#b1"/></animateMotion><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.9;1" dur="3s" begin="3s;b1e.end+1s"/></circle>
+                        <circle class="tok" r="5"><animateMotion dur="3s" begin="3.6s;b3e.end+1s" id="b3e" fill="freeze"><mpath href="#b3"/></animateMotion><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.9;1" dur="3s" begin="3.6s;b3e.end+1s"/></circle>
+                        <circle class="tok" r="5"><animateMotion dur="3s" begin="4.2s;b5e.end+1s" id="b5e" fill="freeze"><mpath href="#b5"/></animateMotion><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.9;1" dur="3s" begin="4.2s;b5e.end+1s"/></circle>
+                    </g>
+                    <g fill="#8c9096">
+                        <circle class="tok" r="3.5"><animateMotion dur="3s" begin="3.3s;b2e.end+1.5s" id="b2e" fill="freeze"><mpath href="#b2"/></animateMotion><animate attributeName="opacity" values="0;.9;.9;0" keyTimes="0;.1;.9;1" dur="3s" begin="3.3s;b2e.end+1.5s"/></circle>
+                        <circle class="tok" r="3.5"><animateMotion dur="3s" begin="3.9s;b4e.end+1.5s" id="b4e" fill="freeze"><mpath href="#b4"/></animateMotion><animate attributeName="opacity" values="0;.9;.9;0" keyTimes="0;.1;.9;1" dur="3s" begin="3.9s;b4e.end+1.5s"/></circle>
+                        <circle class="tok" r="3.5"><animateMotion dur="3s" begin="4.5s;b6e.end+1.5s" id="b6e" fill="freeze"><mpath href="#b6"/></animateMotion><animate attributeName="opacity" values="0;.9;.9;0" keyTimes="0;.1;.9;1" dur="3s" begin="4.5s;b6e.end+1.5s"/></circle>
+                    </g>
+                    <rect class="head-glow" x="593" y="199" width="146" height="102" rx="10" fill="none" stroke="#2b50e6" stroke-width="3">
+                        <animate attributeName="stroke-opacity" values="1;.25;1" dur="2s" repeatCount="indefinite"/>
+                    </rect>
+                </svg>
+            </div>
+            <div class="side reveal" style="--i:3">
+                <p class="tag">Las que más pesan</p>
+                <ul>
+                    <li><b><i></i>Método</b><span>Compra al agotarse y reparto uniforme</span></li>
+                    <li><b><i></i>Medición</b><span>Sin ventas por tienda ni antigüedad del stock</span></li>
+                    <li><b><i></i>Materiales (datos)</b><span>Información en Excel por sucursal</span></li>
+                    <li class="muted"><b><i></i>Medio ambiente</b><span>No se controla, pero el proceso debe considerarlo</span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== 06 · AS IS vs TO BE ===================== -->
+<section class="slide content" data-n="06" aria-label="AS IS frente a TO BE">
+    <svg class="utp-mini" viewBox="0 0 140 31" aria-hidden="true"><use href="#utp-logo"/></svg>
+    <header class="head">
+        <p class="eyebrow reveal" style="--i:0">Análisis de brechas</p>
+        <h2 class="reveal" style="--i:1">AS IS frente a TO BE</h2>
+    </header>
+    <div class="body">
+        <div class="gap-table" id="gapTable">
+            <div class="h"></div><div class="h as">AS IS · hoy</div><div class="h"></div><div class="h to">TO BE · propuesta</div>
+            <div class="asp">Momento de compra</div><div class="as-c">Cuando el producto ya se agotó</div><div class="arr">→</div><div class="to-c">Cuando el stock llega al punto de reorden</div>
+            <div class="asp">Base de la decisión</div><div class="as-c">Revisión de stock e intuición</div><div class="arr">→</div><div class="to-c">Reporte del ERP: ventas, stock y sugerido por tienda</div>
+            <div class="asp">Propuesta y aprobación</div><div class="as-c">Excel por sucursal y WhatsApp; revisión manual</div><div class="arr">→</div><div class="to-c">Requerimiento y aprobación en el ERP, con criterios</div>
+            <div class="asp">Distribución</div><div class="as-c">Cantidades iguales para todas las tiendas</div><div class="arr">→</div><div class="to-c">Cantidades según las ventas de cada tienda</div>
+            <div class="asp">Antigüedad del stock</div><div class="as-c">No se controla; garantías de proveedor vencidas</div><div class="arr">→</div><div class="to-c">Alerta para transferir o promocionar a tiempo</div>
+            <div class="asp">Indicadores</div><div class="as-c">No se miden</div><div class="arr">→</div><div class="to-c">Quiebres, antigüedad y tiempo de reposición</div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== 07 · PROPUESTA DE MEJORA ===================== -->
+<section class="slide content" data-n="07" aria-label="Propuesta de mejora">
+    <svg class="utp-mini" viewBox="0 0 140 31" aria-hidden="true"><use href="#utp-logo"/></svg>
+    <header class="head">
+        <p class="eyebrow reveal" style="--i:0">Propuesta de mejora</p>
+        <h2 class="reveal" style="--i:1">Siete acciones y dos reglas de cálculo</h2>
+    </header>
+    <div class="body">
+        <div class="proposal">
+            <ol class="actions">
+                <li style="--k:0"><span><b>Procedimiento formal</b> con responsables y calendario semanal</span></li>
+                <li style="--k:1"><span><b>Stock mínimo y punto de reorden</b> por tienda</span></li>
+                <li style="--k:2"><span><b>Reporte de reposición</b> en el ERP con cantidades sugeridas</span></li>
+                <li style="--k:3"><span><b>Requerimiento y aprobación</b> dentro del ERP</span></li>
+                <li style="--k:4"><span><b>Distribución proporcional</b> a las ventas</span></li>
+                <li style="--k:5"><span><b>Alerta de antigüedad</b> antes de que venza la garantía</span></li>
+                <li style="--k:6"><span><b>Tablero de indicadores</b> revisado cada mes</span></li>
+            </ol>
+            <div class="formulas">
+                <div class="fcard reveal" style="--i:4">
+                    <div>
+                        <div class="card-top"><span class="badge sm"><svg aria-hidden="true"><use href="#ic-alarm-clock"/></svg></span><p class="tag">Cuándo pedir</p></div>
+                        <h3>Punto de reorden</h3>
+                        <p class="formula">Punto de reorden <span class="op">=</span><br>Demanda diaria promedio<br><span class="op">×</span> Días de reposición<br><span class="op">+</span> Stock de seguridad</p>
+                    </div>
+                    <!-- Simulación: el stock baja, toca el punto de reorden, alerta y llega la reposición -->
+                    <svg class="sim on-light" viewBox="0 0 270 250" width="270" height="250" aria-hidden="true">
+                        <text class="cap" x="20" y="18">STOCK DE LA TIENDA</text>
+                        <rect x="20" y="32" width="110" height="190" rx="6" fill="#fff" stroke="#0d1838" stroke-width="2.5"/>
+                        <rect class="level" x="26" y="38" width="98" height="178" rx="3"/>
+                        <line class="rop" x1="10" y1="145" x2="146" y2="145"/>
+                        <text class="cap" x="152" y="140" style="fill:#2b50e6">PUNTO DE</text>
+                        <text class="cap" x="152" y="158" style="fill:#2b50e6">REORDEN</text>
+                        <g class="alert"><rect x="140" y="52" width="124" height="34" rx="17"/><text x="202" y="75" text-anchor="middle">REPONER</text></g>
+                        <use class="rtruck" href="#i-truck" x="150" y="182" width="88" height="48"/>
+                    </svg>
+                </div>
+                <div class="fcard reveal" style="--i:5">
+                    <div>
+                        <div class="card-top"><span class="badge sm"><svg aria-hidden="true"><use href="#ic-split"/></svg></span><p class="tag">Cuánto enviar a cada tienda</p></div>
+                        <h3>Distribución proporcional</h3>
+                        <p class="formula">Unidades para la tienda <i>i</i> <span class="op">=</span><br>Unidades disponibles <span class="op">×</span><span class="frac"><span>Ventas de la tienda <i>i</i></span><span>Ventas de toda la sucursal</span></span></p>
+                    </div>
+                    <!-- Simulación: cada tienda recibe cajas en proporción a lo que vende (ilustrativo, sin cifras) -->
+                    <svg class="sim on-light" viewBox="0 0 270 250" width="270" height="250" aria-hidden="true">
+                        <text class="cap" x="10" y="18" style="fill:#0f9d6c">■ VENTAS</text>
+                        <text class="cap" x="120" y="18" style="fill:#8a6326">■ UNIDADES</text>
+                        <line x1="6" y1="214" x2="264" y2="214" stroke="#d4dae8" stroke-width="2"/>
+                        <!-- tienda A -->
+                        <rect class="sale" x="14" y="64" width="26" height="150" rx="3"/>
+                        <use class="pbox" href="#i-box" x="46" y="184" width="32" height="29" style="--d:.8s"/>
+                        <use class="pbox" href="#i-box" x="46" y="155" width="32" height="29" style="--d:1.1s"/>
+                        <use class="pbox" href="#i-box" x="46" y="126" width="32" height="29" style="--d:1.4s"/>
+                        <use class="pbox" href="#i-box" x="46" y="97" width="32" height="29" style="--d:1.7s"/>
+                        <use class="pbox" href="#i-box" x="46" y="68" width="32" height="29" style="--d:2s"/>
+                        <!-- tienda B -->
+                        <rect class="sale" x="100" y="124" width="26" height="90" rx="3"/>
+                        <use class="pbox" href="#i-box" x="132" y="184" width="32" height="29" style="--d:.95s"/>
+                        <use class="pbox" href="#i-box" x="132" y="155" width="32" height="29" style="--d:1.25s"/>
+                        <use class="pbox" href="#i-box" x="132" y="126" width="32" height="29" style="--d:1.55s"/>
+                        <!-- tienda C -->
+                        <rect class="sale" x="186" y="184" width="26" height="30" rx="3"/>
+                        <use class="pbox" href="#i-box" x="218" y="184" width="32" height="29" style="--d:1.05s"/>
+                        <text class="cap" x="46" y="236" text-anchor="middle">TIENDA A</text>
+                        <text class="cap" x="132" y="236" text-anchor="middle">B</text>
+                        <text class="cap" x="218" y="236" text-anchor="middle">C</text>
+                    </svg>
+                </div>
+                <p class="fnote reveal" style="--i:6">Los parámetros se definen con datos reales en la fase Planificar.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== 08 · MODELO DE PROCESOS (figura2-procesos.svg incrustada tal cual) ===================== -->
+<section class="slide content fig-slide" data-n="08" aria-label="Modelo de procesos">
+    <svg class="utp-mini" viewBox="0 0 140 31" aria-hidden="true"><use href="#utp-logo"/></svg>
+    <header class="head">
+        <p class="eyebrow reveal" style="--i:0">Modelado de procesos · BPMN</p>
+        <h2 class="reveal" style="--i:1">Del flujo reactivo al flujo por carriles</h2>
+    </header>
+    <div class="body">
+        <div class="fig-layout">
+            <div class="figure bpmn reveal" style="--i:2">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" width="760" height="560" role="img" aria-label="Proceso de reposición AS IS y TO BE por carriles" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" xmlns:c2pa="http://c2pa.org/manifest">
+<rect width="760" height="560" fill="#ffffff"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c9096"/></marker></defs>
+<text x="24" y="32" font-size="15" font-weight="600" text-anchor="start" fill="#1f2328">El TO BE compra y distribuye según las ventas de cada tienda</text>
+<text x="24" y="72" font-size="13" font-weight="600" text-anchor="start" fill="#1f2328">AS IS (hoy)</text>
+<path d="M174 112H211" fill="none" stroke="#8c9096" stroke-width="1.25" marker-end="url(#arrow)"/>
+<path d="M361 112H398" fill="none" stroke="#8c9096" stroke-width="1.25" marker-end="url(#arrow)"/>
+<path d="M548 112H585" fill="none" stroke="#8c9096" stroke-width="1.25" marker-end="url(#arrow)"/>
+<rect x="24.0" y="86" width="150" height="52" rx="8" fill="#ffffff" stroke="#8c9096" stroke-width="1.25"/>
+<text x="99" y="108" font-size="13" font-weight="400" text-anchor="middle" fill="#1f2328">Detecta producto</text>
+<text x="99" y="124" font-size="13" font-weight="400" text-anchor="middle" fill="#1f2328">agotado</text>
+<rect x="211.0" y="86" width="150" height="52" rx="8" fill="#ffffff" stroke="#8c9096" stroke-width="1.25"/>
+<text x="286" y="108" font-size="13" font-weight="400" text-anchor="middle" fill="#1f2328">Arma propuesta</text>
+<text x="286" y="124" font-size="13" font-weight="400" text-anchor="middle" fill="#1f2328">en Excel</text>
+<rect x="398.0" y="86" width="150" height="52" rx="8" fill="#ffffff" stroke="#8c9096" stroke-width="1.25"/>
+<text x="473" y="108" font-size="13" font-weight="400" text-anchor="middle" fill="#1f2328">Administración</text>
+<text x="473" y="124" font-size="13" font-weight="400" text-anchor="middle" fill="#1f2328">decide compra</text>
+<rect x="585.0" y="86" width="150" height="52" rx="8" fill="#ffffff" stroke="#8c9096" stroke-width="1.25"/>
+<text x="660" y="108" font-size="13" font-weight="400" text-anchor="middle" fill="#1f2328">Reparte igual a</text>
+<text x="660" y="124" font-size="13" font-weight="400" text-anchor="middle" fill="#1f2328">todas las tiendas</text>
+<text x="24" y="178" font-size="13" font-weight="600" text-anchor="start" fill="#1f2328">TO BE (propuesta)</text>
+<rect x="24" y="192" width="712" height="84" fill="none" stroke="#d6d9dd"/>
+<rect x="24" y="276" width="712" height="84" fill="none" stroke="#d6d9dd"/>
+<rect x="24" y="360" width="712" height="84" fill="none" stroke="#d6d9dd"/>
+<rect x="24" y="444" width="712" height="92" fill="none" stroke="#d6d9dd"/>
+<line x1="136" y1="192" x2="136" y2="536" stroke="#d6d9dd"/>
+<text x="36" y="238" font-size="13" font-weight="600" text-anchor="start" fill="#1f2328">Sistema (ERP)</text>
+<text x="36" y="322" font-size="13" font-weight="600" text-anchor="start" fill="#1f2328">Logística</text>
+<text x="36" y="406" font-size="13" font-weight="600" text-anchor="start" fill="#1f2328">Administración</text>
+<text x="36" y="482" font-size="13" font-weight="600" text-anchor="start" fill="#1f2328">Almacén de</text>
+<text x="36" y="498" font-size="13" font-weight="600" text-anchor="start" fill="#1f2328">sucursal</text>
+<path d="M188 234H222" fill="none" stroke="#8c9096" stroke-width="1.25" marker-end="url(#arrow)"/>
+<path d="M290 260V292" fill="none" stroke="#8c9096" stroke-width="1.25" marker-end="url(#arrow)"/>
+<path d="M358 318H382" fill="none" stroke="#8c9096" stroke-width="1.25" marker-end="url(#arrow)"/>
+<path d="M518 318H580V368" fill="none" stroke="#8c9096" stroke-width="1.25" marker-end="url(#arrow)"/>
+<path d="M524 402H290V344" fill="none" stroke="#8c9096" stroke-width="1.25" marker-end="url(#arrow)"/>
+<path d="M580 436V460" fill="none" stroke="#8c9096" stroke-width="1.25" marker-end="url(#arrow)"/>
+<path d="M512 486H478" fill="none" stroke="#8c9096" stroke-width="1.25" marker-end="url(#arrow)"/>
+<path d="M342 486H302" fill="none" stroke="#8c9096" stroke-width="1.25" marker-end="url(#arrow)"/>
+<circle cx="176" cy="234" r="12" fill="#ffffff" stroke="#8c9096" stroke-width="1.25"/>
+<text x="176" y="212" font-size="11.5" font-weight="400" text-anchor="middle" fill="#5f6670">Cada semana</text>
+<rect x="222.0" y="208" width="136" height="52" rx="8" fill="#ffffff" stroke="#8c9096" stroke-width="1.25"/>
+<text x="290" y="230" font-size="13" font-weight="400" text-anchor="middle" fill="#1f2328">Calcula sugerido</text>
+<text x="290" y="246" font-size="13" font-weight="400" text-anchor="middle" fill="#1f2328">por tienda</text>
+<rect x="222.0" y="292" width="136" height="52" rx="8" fill="#ffffff" stroke="#8c9096" stroke-width="1.25"/>
+<text x="290" y="314" font-size="13" font-weight="400" text-anchor="middle" fill="#1f2328">Revisa y ajusta</text>
+<text x="290" y="330" font-size="13" font-weight="400" text-anchor="middle" fill="#1f2328">sugerido</text>
+<rect x="382.0" y="292" width="136" height="52" rx="8" fill="#ffffff" stroke="#8c9096" stroke-width="1.25"/>
+<text x="450" y="314" font-size="13" font-weight="400" text-anchor="middle" fill="#1f2328">Registra</text>
+<text x="450" y="330" font-size="13" font-weight="400" text-anchor="middle" fill="#1f2328">requerimiento</text>
+<polygon points="524,402 580,368 636,402 580,436" fill="#ffffff" stroke="#8c9096" stroke-width="1.25"/>
+<text x="580" y="406" font-size="13" font-weight="400" text-anchor="middle" fill="#1f2328">¿Aprueba?</text>
+<text x="407" y="394" font-size="11.5" font-weight="400" text-anchor="middle" fill="#5f6670">no: ajustar</text>
+<text x="590" y="452" font-size="11.5" font-weight="400" text-anchor="start" fill="#5f6670">sí</text>
+<rect x="512.0" y="460" width="136" height="52" rx="8" fill="#ffffff" stroke="#8c9096" stroke-width="1.25"/>
+<text x="580" y="482" font-size="13" font-weight="400" text-anchor="middle" fill="#1f2328">Compra y recibe</text>
+<text x="580" y="498" font-size="13" font-weight="400" text-anchor="middle" fill="#1f2328">en almacén</text>
+<rect x="342.0" y="460" width="136" height="52" rx="8" fill="#ffffff" stroke="#8c9096" stroke-width="1.25"/>
+<text x="410" y="482" font-size="13" font-weight="400" text-anchor="middle" fill="#1f2328">Distribuye según</text>
+<text x="410" y="498" font-size="13" font-weight="400" text-anchor="middle" fill="#1f2328">ventas de tienda</text>
+<circle cx="290" cy="486" r="12" fill="#ffffff" stroke="#8c9096" stroke-width="2.5"/>
+<text x="290" y="514" font-size="11.5" font-weight="400" text-anchor="middle" fill="#5f6670">Tiendas</text>
+<text x="290" y="528" font-size="11.5" font-weight="400" text-anchor="middle" fill="#5f6670">abastecidas</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpkMzc1MzBlMS0xY2YzLTRjMDgtODYyMS03NGMyZTI4OTdiYzcAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaGAdTw6zdIa7MmU9CLEWMU8AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo2ZmNjZDA4ZS00MTA2LTQyM2YtOGI4My0zN2M2NTE0MjAxZmRscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo5waRhr2MBh9EHsZlw1Eh6QAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggHiBH9TbHwMEgk1mXnGTpPc96jLW3OIfWbackMUsLST6kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaJcg7Wlg8GKFzbO2+qdZN3kAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIEB2VWb4N2OQ2+dnvhen+mlbPeeEz9Pmxnew2AWqKwOeZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GRq2Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmQzNzUzMGUxLTFjZjMtNGMwOC04NjIxLTc0YzJlMjg5N2JjNy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjFhMTIxOWE1LTFmZTktNGM2Yy04ZWY0LWQwNTFmYWNmZmJiM3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAeIEf1NsfAwSCTWZecZOk9z3qMtbc4h9ZtpyQxSwtJPqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg3mKb/D2Px2a2Acde4FMFwBDaEFb15XrbhWrUaeUc5qWiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg/bSuEr6r+tKL2rFtw7b6I3ZhjZ+sYbW4D20LoDSbhPV0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQNHPwIMG8HCheczC0X9LkOvatTFFYdUj0pQo1arZ3flkUDzYyxpmOA6tAQIa3xBVD9Tm0HLeDmb66lmW4Us/JOs=</c2pa:manifest></metadata></svg>
+                <!-- Capa de animación: un token recorre el flujo (TO BE incluye un rechazo y luego la aprobación) -->
+                <svg class="ov" viewBox="0 0 760 560" aria-hidden="true">
+                    <path id="asisPath" d="M24 112 H735" fill="none"/>
+                    <path id="tobePath" d="M176 234 H290 V318 H580 V402 H290 V318 H580 V402 V486 H290" fill="none"/>
+                    <path d="M176 234 H290 V318 H580 V402 H290 V318 H580 V402 V486 H290" fill="none" stroke="#2b50e6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".45" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1">
+                        <animate attributeName="stroke-dashoffset" values="1;0;0" keyTimes="0;.85;1" dur="11s" begin="1.5s" repeatCount="indefinite"/>
+                    </path>
+                    <circle class="tok" r="8" fill="#e2483d" opacity=".85">
+                        <animateMotion dur="5s" begin="1s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.8;1" calcMode="linear"><mpath href="#asisPath"/></animateMotion>
+                    </circle>
+                    <circle class="tok" r="9" fill="#2b50e6" stroke="#fff" stroke-width="3">
+                        <animateMotion dur="11s" begin="1.5s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.85;1" calcMode="linear"><mpath href="#tobePath"/></animateMotion>
+                    </circle>
+                    <circle cx="290" cy="486" r="12" fill="none" stroke="#0f9d6c" stroke-width="4" opacity="0">
+                        <animate attributeName="opacity" values="0;0;1;0" keyTimes="0;.84;.9;1" dur="11s" begin="1.5s" repeatCount="indefinite"/>
+                        <animate attributeName="r" values="12;12;30" keyTimes="0;.85;1" dur="11s" begin="1.5s" repeatCount="indefinite"/>
+                    </circle>
+                </svg>
+            </div>
+            <div class="side reveal" style="--i:3">
+                <p class="tag">Cómo leer el modelo</p>
+                <ul>
+                    <li><b>AS IS</b><span>Lineal y reactivo; termina en un reparto igual para todas las tiendas</span></li>
+                    <li><b>4 carriles TO BE</b><span>Sistema (ERP) · Logística · Administración · Almacén de sucursal</span></li>
+                    <li><b>Inicio semanal</b><span>Arranca solo, sin esperar a que alguien note un faltante</span></li>
+                    <li><b>¿Administración aprueba?</b><span>Si rechaza, el requerimiento vuelve a logística para ajustarlo</span></li>
+                    <li><b>Fin</b><span>Cada tienda recibe lo que le corresponde según sus ventas</span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== 09 · PLAN PDCA (rueda animada) ===================== -->
+<section class="slide content" data-n="09" aria-label="Plan PDCA">
+    <svg class="utp-mini" viewBox="0 0 140 31" aria-hidden="true"><use href="#utp-logo"/></svg>
+    <header class="head">
+        <p class="eyebrow reveal" style="--i:0">Mejora continua · Ciclo de Deming</p>
+        <h2 class="reveal" style="--i:1">Plan PDCA: probar en pequeño, luego extender</h2>
+    </header>
+    <div class="body">
+        <div class="pdca">
+            <div class="phase ph-p reveal" style="--i:2"><span class="L">P</span><div><h3>Planificar</h3><ul><li>Medir la línea base</li><li>Definir punto de reorden, regla de distribución y metas</li></ul></div></div>
+            <div class="phase ph-d reveal" style="--i:3"><span class="L">D</span><div><h3>Hacer</h3><ul><li>Configurar reporte y alerta en el ERP</li><li>Capacitar y aplicar con revisión semanal</li></ul></div></div>
+            <div class="phase ph-c reveal" style="--i:4"><span class="L">C</span><div><h3>Verificar</h3><ul><li>Comparar los indicadores con la línea base, tienda por tienda</li></ul></div></div>
+            <div class="phase ph-a reveal" style="--i:5"><span class="L">A</span><div><h3>Actuar</h3><ul><li>Ajustar y estandarizar en el ERP</li><li>Extender por etapas hasta las 25 tiendas</li></ul></div></div>
+            <div class="wheel reveal" style="--i:2">
+                <svg viewBox="0 0 500 500" width="500" height="500" aria-hidden="true">
+                    <path class="arc" d="M50 250 A200 200 0 0 1 250 50" stroke="#2b50e6" style="--pd:0s"/>
+                    <path class="arc" d="M250 50 A200 200 0 0 1 450 250" stroke="#1d2f66" style="--pd:-6s"/>
+                    <path class="arc" d="M450 250 A200 200 0 0 1 250 450" stroke="#0f9d6c" style="--pd:-4s"/>
+                    <path class="arc" d="M250 450 A200 200 0 0 1 50 250" stroke="#e2483d" style="--pd:-2s"/>
+                    <!-- separadores con flecha en sentido horario -->
+                    <g fill="#f2f5fb" stroke="#f2f5fb" stroke-width="6">
+                        <path d="M240 18 L262 50 L240 82 Z"/>
+                        <path d="M418 240 L450 262 L482 240 Z"/>
+                        <path d="M260 418 L238 450 L260 482 Z"/>
+                        <path d="M82 260 L50 238 L18 260 Z"/>
+                    </g>
+                    <text class="letter" x="109" y="122" text-anchor="middle">P</text>
+                    <text class="letter" x="391" y="122" text-anchor="middle">D</text>
+                    <text class="letter" x="391" y="404" text-anchor="middle">C</text>
+                    <text class="letter" x="109" y="404" text-anchor="middle">A</text>
+                    <g class="orbit-g">
+                        <circle cx="50" cy="250" r="22" fill="#ffd23f" opacity=".35"/>
+                        <circle cx="50" cy="250" r="13" fill="#fff" stroke="#0d1838" stroke-width="3"/>
+                    </g>
+                </svg>
+                <div class="center"><span class="k">Piloto</span><span class="t">Accesorios para celular</span><span class="s">1 sucursal · 4 semanas</span></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== 10 · INDICADORES Y CRONOGRAMA ===================== -->
+<section class="slide content" data-n="10" aria-label="Indicadores y cronograma">
+    <svg class="utp-mini" viewBox="0 0 140 31" aria-hidden="true"><use href="#utp-logo"/></svg>
+    <header class="head">
+        <p class="eyebrow reveal" style="--i:0">Seguimiento del piloto</p>
+        <h2 class="reveal" style="--i:1">Cronograma de 8 semanas e indicadores</h2>
+    </header>
+    <div class="body">
+        <div>
+            <div class="block-label reveal" style="--i:2"><p class="tag">Cronograma</p><p class="aside">Fase, entregable y responsable</p></div>
+            <div class="gantt">
+                <div class="wk">S1</div><div class="wk">S2</div><div class="wk">S3</div><div class="wk">S4</div>
+                <div class="wk">S5</div><div class="wk">S6</div><div class="wk">S7</div><div class="wk">S8</div>
+                <div class="bar g-p">Planificar</div>
+                <div class="bar g-d">Hacer</div>
+                <div class="bar g-c">Verificar</div>
+                <div class="bar g-a">Actuar</div>
+                <div class="del g-p">Procedimiento y línea base</div>
+                <div class="del g-d">Requerimientos y envíos registrados</div>
+                <div class="del g-c">Informe de resultados</div>
+                <div class="del g-a">Procedimiento oficial y plan de extensión</div>
+                <div class="resp g-p">Logística y sistemas</div>
+                <div class="resp g-d">Logística, administración y almacén</div>
+                <div class="resp g-c">Logística y administración</div>
+                <div class="resp g-a">Administración</div>
+            </div>
+        </div>
+        <div class="kpis-wrap">
+            <div class="block-label reveal" style="--i:6"><p class="tag">Indicadores</p><p class="aside">Metas numéricas: se fijan tras medir la línea base</p></div>
+            <div class="kpis">
+                <div class="kpi bad" style="--k:0"><span class="badge"><svg aria-hidden="true"><use href="#ic-package-x"/></svg></span><h3>Quiebres de stock por tienda</h3><p class="goal"><span class="down">↓</span>Reducir<small>respecto a la línea base</small></p></div>
+                <div class="kpi bad" style="--k:1"><span class="badge"><svg aria-hidden="true"><use href="#ic-hourglass"/></svg></span><h3>Mercadería antigua</h3><p class="goal"><span class="down">↓</span>Reducir<small>respecto a la línea base</small></p></div>
+                <div class="kpi" style="--k:2"><span class="badge"><svg aria-hidden="true"><use href="#ic-split"/></svg></span><h3>Distribución según ventas</h3><p class="goal"><span data-count="100">100</span>%<small>de los envíos</small></p></div>
+                <div class="kpi" style="--k:3"><span class="badge"><svg aria-hidden="true"><use href="#ic-file-check"/></svg></span><h3>Requerimientos formales</h3><p class="goal"><span data-count="100">100</span>%<small>de las compras</small></p></div>
+                <div class="kpi ok" style="--k:4"><span class="badge"><svg aria-hidden="true"><use href="#ic-timer"/></svg></span><h3>Tiempo de reposición</h3><p class="goal"><span class="down">↓</span>Reducir<small>respecto a la línea base</small></p></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== 11 · CONCLUSIONES ===================== -->
+<section class="slide content dark" data-n="11" aria-label="Conclusiones">
+    <span class="utp-mini-plate"><svg viewBox="0 0 140 31" aria-hidden="true"><use href="#utp-logo"/></svg></span>
+    <header class="head">
+        <p class="eyebrow reveal" style="--i:0">Cierre</p>
+        <h2 class="reveal" style="--i:1">Conclusiones</h2>
+    </header>
+    <div class="body">
+        <div class="concl">
+            <div class="cc reveal" style="--i:2"><span class="n">1</span><div><h3>Una reposición reactiva e informal</h3><p>Se compra al agotarse, con Excel y WhatsApp: depende de las personas, no del sistema.</p></div></div>
+            <div class="cc reveal" style="--i:3"><span class="n">2</span><div><h3>Repartir igual ignora la demanda</h3><p>Conviven faltantes y mercadería estancada; distribuir según ventas ataca ambos a la vez.</p></div></div>
+            <div class="cc reveal" style="--i:4"><span class="n">3</span><div><h3>Sin retroalimentación no hay corrección</h3><p>Los indicadores y el ciclo PDCA le dan al sistema la capacidad de medir y corregirse.</p></div></div>
+            <div class="cc reveal" style="--i:5"><span class="n">4</span><div><h3>El tiempo en stock cuesta doble</h3><p>El producto pierde valor y la garantía sigue corriendo; la alerta de antigüedad lo evita.</p></div></div>
+        </div>
+        <p class="thanks reveal" style="--i:7">Gracias. ¿Preguntas?</p>
+
+        <!-- Escena de cierre: camiones que abastecen tiendas (bucle continuo) -->
+        <svg class="end-scene scene on-dark reveal" style="--i:6" viewBox="0 0 1000 190" width="1000" height="190" aria-hidden="true">
+            <path id="endRoad" d="M0 168 H1000" fill="none"/>
+            <line class="road" x1="0" y1="168" x2="1000" y2="168"/>
+            <line class="lane" x1="0" y1="168" x2="1000" y2="168"/>
+            <use href="#i-store" x="560" y="62" width="110" height="92"/>
+            <use href="#i-store" x="700" y="62" width="110" height="92"/>
+            <use href="#i-store" x="840" y="62" width="110" height="92"/>
+            <g fill="#ffd23f">
+                <rect x="580" y="106" width="37" height="28" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.84;.88;.98;1" dur="6s" begin="0s" repeatCount="indefinite"/></rect>
+                <rect x="720" y="106" width="37" height="28" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.64;.68;.96;1" dur="6s" begin="0s" repeatCount="indefinite"/></rect>
+                <rect x="860" y="106" width="37" height="28" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.44;.48;.94;1" dur="6s" begin="0s" repeatCount="indefinite"/></rect>
+            </g>
+            <g opacity="0"><use href="#i-truck" x="-34" y="-40" width="70" height="38"/>
+                <animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;.86;.86" keyTimes="0;.45;1" calcMode="linear"><mpath href="#endRoad"/></animateMotion>
+                <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.06;.45;.55;1" dur="6s" repeatCount="indefinite"/></g>
+            <g opacity="0"><use href="#i-truck" x="-34" y="-40" width="70" height="38"/>
+                <animateMotion dur="6s" begin="1.2s" repeatCount="indefinite" keyPoints="0;.72;.72" keyTimes="0;.45;1" calcMode="linear"><mpath href="#endRoad"/></animateMotion>
+                <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.06;.45;.55;1" dur="6s" begin="1.2s" repeatCount="indefinite"/></g>
+            <g opacity="0"><use href="#i-truck" x="-34" y="-40" width="70" height="38"/>
+                <animateMotion dur="6s" begin="2.4s" repeatCount="indefinite" keyPoints="0;.58;.58" keyTimes="0;.45;1" calcMode="linear"><mpath href="#endRoad"/></animateMotion>
+                <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.06;.45;.55;1" dur="6s" begin="2.4s" repeatCount="indefinite"/></g>
+        </svg>
+    </div>
+</section>
+
+</main>
+</div>
+
+<!-- Barra de progreso: un camión avanza por la carretera -->
+<div class="road-progress" aria-hidden="true">
+    <div class="fill" id="progFill"></div>
+    <svg class="trk" id="progTruck" viewBox="0 0 96 52"><use href="#i-truck"/></svg>
+</div>
+<div class="edit-badge" aria-live="polite">Modo edición · Esc para salir · Ctrl/⌘+S guarda una copia</div>
+
+<script>
+/* ===========================================
+   CONTROLADOR DE LA PRESENTACIÓN
+   Flechas / Espacio / RePág / AvPág / Inicio / Fin · rueda · deslizar
+   F = pantalla completa · E = modo edición · #n en la URL abre la diapositiva n
+   =========================================== */
+(() => {
+    const stage = document.getElementById('deckStage');
+    const slides = [...stage.querySelectorAll('.slide')];
+    const fill = document.getElementById('progFill');
+    const truck = document.getElementById('progTruck');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let cur = 0, editing = false;
+    const SVGNS = 'http://www.w3.org/2000/svg';
+
+    /* ---------- Gráficos de unidades (diapositiva 2): una figura = una unidad ---------- */
+    const glyph = { store: ['i-store', 34, 28], person: ['i-person', 14, 27], pin: ['i-pin', 40, 52], wh: ['i-wh', 170, 119] };
+    document.querySelectorAll('[data-units]').forEach(box => {
+        const [id, w, h] = glyph[box.dataset.units];
+        const n = +box.dataset.n;
+        const step = { store: .035, person: .014, pin: .14, wh: 0 }[box.dataset.units];
+        box.classList.add('on-light');
+        for (let k = 0; k < n; k++) {
+            const s = document.createElementNS(SVGNS, 'svg');
+            s.setAttribute('width', w); s.setAttribute('height', h);
+            s.style.setProperty('--d', (0.4 + k * step).toFixed(3) + 's');
+            const u = document.createElementNS(SVGNS, 'use');
+            u.setAttribute('href', '#' + id);
+            u.setAttribute('width', w); u.setAttribute('height', h);
+            s.appendChild(u); box.appendChild(s);
+        }
+    });
+
+    /* ---------- Retrasos calculados para animar las figuras incrustadas ---------- */
+    // Ishikawa: el eje primero, luego las espinas y textos de izquierda a derecha
+    const ishi = document.querySelector('.ishi > svg:not(.ov)');
+    if (ishi) {
+        ishi.querySelectorAll('line').forEach((l, k) => l.style.setProperty('--d', (k === 0 ? .2 : .7 + (+l.getAttribute('x1')) / 760 * 1.1).toFixed(2) + 's'));
+        ishi.querySelectorAll('text').forEach(t => {
+            const x = +t.getAttribute('x'), y = +t.getAttribute('y');
+            t.style.setProperty('--d', (y < 40 ? .1 : x > 590 ? 2.1 : 1 + x / 760 * 1.2).toFixed(2) + 's');
+        });
+        ishi.querySelectorAll('rect').forEach(r => r.style.setProperty('--d', '2s'));
+    }
+    // BPMN: los elementos aparecen de arriba abajo
+    const bpmn = document.querySelector('.bpmn > svg:not(.ov)');
+    if (bpmn) [...bpmn.children].forEach(el => {
+        const y = +(el.getAttribute('y') || el.getAttribute('cy') || el.getAttribute('y1') || (el.getAttribute('d') || '').match(/[\d.]+\s*[\d.]+/)?.[0]?.split(/\s+/)[1] || (el.getAttribute('points') || '').split(/[ ,]/)[1] || 0);
+        el.style.setProperty('--d', (.2 + y / 560 * 1.6).toFixed(2) + 's');
+    });
+    // AS IS vs TO BE: índice de fila
+    document.querySelectorAll('#gapTable > div').forEach((c, k) => c.style.setProperty('--r', Math.floor(k / 4) - 1));
+
+    /* ---------- Contadores ---------- */
+    const countUp = (slide) => {
+        if (reduced) return;
+        slide.querySelectorAll('[data-count]').forEach(el => {
+            const target = +el.dataset.count, t0 = performance.now(), dur = target > 10 ? 1400 : 900;
+            const delay = el.closest('.kpi') ? 2400 : 300;
+            el.textContent = '0';
+            const tick = (t) => {
+                const p = Math.min(1, Math.max(0, (t - t0 - delay) / dur));
+                el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+                if (p < 1) requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+        });
+    };
+
+    /* ---------- Escala del escenario y navegación ---------- */
+    const fit = () => {
+        const f = Math.min(innerWidth / 1920, innerHeight / 1080);
+        stage.style.transform = `translate(${(innerWidth - 1920 * f) / 2}px, ${(innerHeight - 1080 * f) / 2}px) scale(${f})`;
+    };
+    const show = (i) => {
+        const prev = cur;
+        cur = Math.max(0, Math.min(i, slides.length - 1));
+        slides.forEach((s, k) => {
+            const on = k === cur;
+            s.classList.toggle('active', on);
+            s.classList.toggle('visible', on);
+            s.setAttribute('aria-hidden', String(!on));
+        });
+        if (prev !== cur || !show.done) countUp(slides[cur]);
+        show.done = true;
+        const p = cur / (slides.length - 1);
+        fill.style.width = (p * 100) + '%';
+        truck.style.left = `calc(${p} * (100% - 44px))`;
+        history.replaceState(null, '', `#${cur + 1}`);
+    };
+
+    /* ---------- Modo edición (E) ---------- */
+    const editableSel = 'h1, h2, h3, p, li, blockquote, .asp, .as-c, .to-c, .bar, .del, .resp, .stat .lbl, .stat .sub, .ph, .team span, .team small';
+    const setEditing = (on) => {
+        editing = on;
+        document.body.classList.toggle('editing', on);
+        stage.querySelectorAll(editableSel).forEach(el => on ? el.setAttribute('contenteditable', 'true') : el.removeAttribute('contenteditable'));
+        if (!on && document.activeElement) document.activeElement.blur();
+    };
+    const saveCopy = () => {
+        const was = editing; setEditing(false);
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelectorAll('[data-units]').forEach(b => b.replaceChildren());   // se regeneran al abrir
+        const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+        if (was) setEditing(true);
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+        a.download = 'presentacion-editada.html'; a.click(); URL.revokeObjectURL(a.href);
+    };
+
+    /* ---------- Teclado, rueda y gestos ---------- */
+    document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveCopy(); return; }
+        if (editing) { if (e.key === 'Escape') setEditing(false); if (e.target.isContentEditable) return; }
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        switch (e.key) {
+            case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': e.preventDefault(); show(cur + 1); break;
+            case 'ArrowLeft': case 'ArrowUp': case 'PageUp': e.preventDefault(); show(cur - 1); break;
+            case 'Home': show(0); break;
+            case 'End': show(slides.length - 1); break;
+            case 'f': case 'F': document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); break;
+            case 'e': case 'E': setEditing(!editing); break;
+        }
+    });
+    let wheelLock = false;
+    addEventListener('wheel', (e) => {
+        if (editing || wheelLock || Math.abs(e.deltaY) < 20) return;
+        wheelLock = true; show(cur + (e.deltaY > 0 ? 1 : -1));
+        setTimeout(() => (wheelLock = false), 650);
+    }, { passive: true });
+    let x0 = null;
+    addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    addEventListener('touchend', (e) => {
+        if (x0 === null || editing) return;
+        const dx = e.changedTouches[0].clientX - x0;
+        if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1));
+        x0 = null;
+    }, { passive: true });
+
+    /* Movimiento reducido: congela también las animaciones SVG (SMIL) */
+    if (reduced) document.querySelectorAll('svg').forEach(s => s.pauseAnimations?.());
+
+    addEventListener('resize', fit);
+    fit();
+    const fromHash = parseInt(location.hash.slice(1), 10);
+    show(Number.isFinite(fromHash) ? fromHash - 1 : 0);
+})();
+</script>
+</body>
+</html>
