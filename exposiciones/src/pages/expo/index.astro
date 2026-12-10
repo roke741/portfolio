@@ -1,0 +1,97 @@
+---
+import { ArrowUpRight, Download, Search } from '@lucide/astro';
+import ExpoLayout from '../../components/ExpoLayout.astro';
+import { expos } from '../../expos';
+
+const description = 'Abre una presentación en clase o descarga su PDF para usarlo sin conexión.';
+---
+
+<ExpoLayout title="Exposiciones" {description}>
+  <main class="page-container pt-16 pb-24 md:pt-22">
+    <h1 class="t-section">Exposiciones</h1>
+    <p class="t-lead mt-4">{description}</p>
+
+    {expos.length === 0 ? (
+      <p class="mt-12 text-white/70">Aún no hay presentaciones publicadas.</p>
+    ) : (
+      <div class="mt-12 md:mt-16">
+        <search class="mb-7 max-w-sm" data-expo-search hidden>
+          <label for="expo-query" class="mb-2 block text-sm font-semibold">Buscar exposición</label>
+          <div class="relative">
+            <Search class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-primary" size={18} aria-hidden="true" />
+            <input
+              id="expo-query"
+              type="search"
+              autocomplete="off"
+              spellcheck="false"
+              class="input-shell min-h-12 px-4 pl-10"
+              placeholder="Título o tema"
+              aria-controls="expo-results"
+            />
+          </div>
+          <p class="sr-only" role="status" data-expo-status></p>
+        </search>
+
+        <ul id="expo-results" class="rows" role="list">
+          {expos.map(({ slug, title, description, pdfUrl }) => (
+            <li data-expo-row data-search={`${title} ${description ?? ''} ${slug.replaceAll('-', ' ')}`}>
+              <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+                <div class="min-w-0">
+                  <h2 class="t-sub text-xl wrap-anywhere">{title}</h2>
+                  {description && <p class="mt-1 max-w-[66ch] text-white/70 wrap-anywhere">{description}</p>}
+                </div>
+                <div class="flex flex-wrap gap-3">
+                  <a class="btn-primary" href={`/expo/${encodeURIComponent(slug)}`} aria-label={`Presentar ${title}`}>
+                    Presentar <ArrowUpRight size={17} aria-hidden="true" />
+                  </a>
+                  {pdfUrl && (
+                    <a class="btn-secondary" href={pdfUrl} download aria-label={`Descargar PDF de ${title}`}>
+                      <Download size={17} aria-hidden="true" /> PDF
+                    </a>
+                  )}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p class="py-5 text-white/70" data-expo-empty hidden>No hay exposiciones que coincidan con la búsqueda.</p>
+      </div>
+    )}
+  </main>
+</ExpoLayout>
+
+<script>
+  const search = document.querySelector<HTMLElement>('[data-expo-search]');
+  const input = document.querySelector<HTMLInputElement>('#expo-query');
+  const list = document.querySelector<HTMLElement>('#expo-results');
+  const empty = document.querySelector<HTMLElement>('[data-expo-empty]');
+  const status = document.querySelector<HTMLElement>('[data-expo-status]');
+  const normalize = (text: string) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+
+  if (search && input && list && empty && status) {
+    const rows = Array.from(list.querySelectorAll<HTMLElement>('[data-expo-row]'), row => ({
+      row,
+      text: normalize(row.dataset.search ?? ''),
+    }));
+
+    const filter = () => {
+      const terms = normalize(input.value).trim().split(/\s+/);
+      let visible = 0;
+
+      for (const { row, text } of rows) {
+        const match = terms.every(term => text.includes(term));
+        row.hidden = !match;
+        if (match) visible++;
+      }
+
+      empty.hidden = visible > 0;
+      list.hidden = visible === 0;
+      status.textContent = visible === 1 ? '1 exposición' : `${visible} exposiciones`;
+    };
+
+    input.addEventListener('input', filter);
+    window.addEventListener('pageshow', filter);
+    search.hidden = false;
+    filter();
+  }
+</script>

@@ -6,6 +6,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "dev:expo": "astro dev --config exposiciones/astro.config.mjs",
+    "build:expo": "astro build --config exposiciones/astro.config.mjs",
+    "preview:expo": "astro preview --config exposiciones/astro.config.mjs",
     "astro": "astro"
   },
   "dependencies": {
@@ -18,6 +21,7 @@
     "clsx": "^2.1.1",
     "gsap": "^3.14.2",
     "motion": "^12.34.3",
+    "parse5": "7.3.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "resend": "^6.9.3",

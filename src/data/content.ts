@@ -113,7 +113,6 @@ export const header = {
     { label: 'Formación', href: '/#formation' },
     { label: 'Habilidades', href: '/#skills' },
     { label: 'Blog', href: '/blog' },
-    { label: 'Universidad', href: '/uni' },
     { label: 'Contacto', href: '/#contact' }
   ] satisfies NavItem[]
 };

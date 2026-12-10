@@ -4,8 +4,7 @@ import MainLayout from '@/layouts/MainLayout.astro';
 import Header from '@/components/astro/sections/Header.astro';
 import FooterSection from '@/components/astro/sections/FooterSection.astro';
 import BlogCard from '@/components/astro/ui/BlogCard.astro';
-import { StarsBackground } from '@/components/react/ui/stars-background';
-import { ShootingStars } from '@/components/react/ui/shooting-stars';
+import BlogStars from '@/components/react/ui/BlogStars';
 import { footer, header, seo, type SeoMetadata } from '@/data/content';
 import { BookOpen } from '@lucide/astro';
 
@@ -31,8 +30,7 @@ const blogSeo: SeoMetadata = {
   <Header brand={header.brand} navItems={header.navItems} />
 
   <div class="stars-wrapper min-h-screen">
-    <StarsBackground client:load />
-    <ShootingStars client:load />
+    <BlogStars client:load />
 
     <div class="stars-wrapper__content">
       <main id="main" class="mx-auto max-w-5xl px-4 pt-32 pb-24 sm:px-6 lg:px-8">

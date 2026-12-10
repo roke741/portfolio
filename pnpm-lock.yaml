@@ -35,6 +35,9 @@ importers:
       motion:
         specifier: ^12.34.3
         version: 12.36.0(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+      parse5:
+        specifier: 7.3.0
+        version: 7.3.0
       react:
         specifier: ^19.2.4
         version: 19.2.4

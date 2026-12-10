@@ -1,0 +1,36 @@
+---
+import MainLayout from '@/layouts/MainLayout.astro';
+import { header, seo } from '@/data/content';
+import favicon from '../../../public/favicon.svg?url';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const pageSeo = { ...seo, title: `${title} | ${header.brand}`, description };
+const pathname = Astro.url.pathname.replace(/\/$/, '');
+---
+
+<MainLayout seo={pageSeo} {favicon} noIndex>
+  <header class="border-b border-white/8">
+    <div class="page-container flex min-h-16 flex-wrap items-center justify-between gap-x-5 py-2 md:min-h-18">
+      <a href="/expo" class="rounded-sm font-bold tracking-[-0.02em] text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+        {header.brand}
+      </a>
+      <nav aria-label="Área universitaria" class="flex flex-wrap items-center gap-x-5 text-sm font-medium text-white/70">
+        <a href="/expo" aria-current={pathname === '/expo' ? 'page' : undefined}
+          class="flex min-h-11 items-center rounded-sm hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary aria-[current=page]:text-foreground">
+          Exposiciones
+        </a>
+        <a href="/laboratorio-sql" aria-current={pathname === '/laboratorio-sql' ? 'page' : undefined}
+          class="flex min-h-11 items-center rounded-sm hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary aria-[current=page]:text-foreground">
+          Laboratorio SQL
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <slot />
+</MainLayout>
