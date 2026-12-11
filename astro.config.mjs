@@ -11,7 +11,10 @@ export default defineConfig({
   output: 'static',
   site: 'https://jhordie.me',
   compressHTML: true,
-  integrations: [react(), sitemap({ filter: (page) => !page.includes('/expo/') })],
+  integrations: [
+    react(),
+    sitemap({ filter: (page) => !/^\/(expo|laboratorio-sql)(\/|$)/.test(new URL(page).pathname) }),
+  ],
   adapter: vercel(),
   vite: {
     plugins: [tailwindcss()]

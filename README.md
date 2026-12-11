@@ -2,7 +2,7 @@
 
 ## Exposiciones
 
-El catálogo está en `/expo`. Cada presentación también tiene un enlace directo como `/expo/bases-de-datos`. El sitio se despliega por separado y las rutas quedan fuera del menú y del sitemap del portafolio.
+En el portafolio, el catálogo está en `/expo` y cada presentación tiene un enlace directo como `/expo/bases-de-datos`. Estas rutas quedan fuera del menú y del sitemap. El área universitaria también admite un despliegue independiente.
 
 1. Guarda el HTML autocontenido en `exposiciones/presentaciones/<slug>.html`, con un nombre en minúsculas y guiones como `sistemas-distribuidos.html`. Escribe el título en `<title>` y, opcionalmente, añade `<meta name="description" content="…">`.
 2. Si tienes un PDF, guárdalo en `exposiciones/public/expo/<slug>.pdf`. El catálogo mostrará el botón de descarga automáticamente. Para enlazarlo desde las diapositivas, usa `/expo/<slug>.pdf`.
