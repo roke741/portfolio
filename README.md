@@ -12,6 +12,6 @@ En Vercel, conecta este repositorio a un proyecto independiente con **Root Direc
 
 ## Laboratorio SQL
 
-En el mismo sitio, abre `/laboratorio-sql` para practicar con la biblioteca de la exposición. Los ejercicios y los datos iniciales se definen en `exposiciones/src/library-sql.ts`. Cada consulta usa una copia en memoria que se descarta al terminar.
+En el mismo sitio, abre `/tool/lab-sql` para practicar con la biblioteca de la exposición. Las herramientas usan el prefijo `/tool/`. Los ejercicios y los datos iniciales se definen en `exposiciones/src/library-sql.ts`. Cada consulta usa una copia en memoria que se descarta al terminar.
 
 El laboratorio ejecuta SQLite en un Web Worker. Los archivos `sql-wasm-browser.js`, `sql-wasm-browser.wasm` y `LICENSE` de [sql.js 1.17.0](https://www.npmjs.com/package/sql.js/v/1.17.0) se sirven desde `exposiciones/public/vendor/sql.js/1.17.0/`.
