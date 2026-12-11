@@ -150,7 +150,7 @@ svg {
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; animation: none !important; transition: none !important; }
     .slide { transform: none !important; break-inside: avoid; }
     .reveal { opacity: 1 !important; transform: none !important; }
-    .road-progress, .edit-badge { display: none !important; }
+    .road-progress, .edit-badge, .anim-hud { display: none !important; }
 }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; }
@@ -197,10 +197,9 @@ body { font-family: var(--f-body); color: var(--ink); -webkit-font-smoothing: an
 .slide.content {
     background: linear-gradient(var(--rule), var(--rule)) no-repeat 110px 1002px / 1700px 1px, var(--paper);
 }
-.slide.content::before, .slide.content::after {
+.slide.content::after {
     position: absolute; bottom: 38px; font: 500 19px/1 var(--f-body); letter-spacing: .04em; color: var(--ink-3);
 }
-.slide.content::before { content: "Teoría General de Sistemas  ·  Compuusa"; left: var(--pad-x); }
 .slide.content::after  { content: attr(data-n) "  /  12"; right: var(--pad-x); font-variant-numeric: tabular-nums; }
 .head { position: absolute; left: var(--pad-x); right: var(--pad-x); top: 72px; }
 .eyebrow {
@@ -554,6 +553,11 @@ mark.hl { color: inherit; background: linear-gradient(transparent 60%, rgba(255,
 .road-progress::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(43,80,230,.25); }
 .road-progress .fill { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--ochre); transition: width .8s var(--ease); }
 .road-progress .trk { position: absolute; bottom: 3px; left: 0; width: 44px; height: 24px; transition: left .8s var(--ease); --cargo: #fff; --cab: #2b50e6; --wheel: #0d1838; --line: #0d1838; --glass: #cbd8f2; }
+/* Controles de animación (P, R, Shift+flechas, S): aviso discreto arriba al centro */
+.anim-hud { position: fixed; top: 16px; left: 50%; z-index: 1001; display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px; background: rgba(13,24,56,.86); color: #fff; font: 600 15px/1 var(--f-body); letter-spacing: .04em; box-shadow: 0 6px 24px rgba(0,0,0,.25); opacity: 0; transform: translate(-50%, -8px); transition: opacity .22s ease, transform .22s ease; pointer-events: none; }
+.anim-hud.on { opacity: 1; transform: translateX(-50%); }
+.anim-hud kbd { font: inherit; padding: 3px 7px; border-radius: 6px; background: rgba(255,255,255,.16); }
+.slide.rewind, .slide.rewind *, .slide.rewind *::before, .slide.rewind *::after { transition: none !important; }
 .edit-badge { position: fixed; top: 14px; left: 14px; z-index: 1001; font: 600 14px/1 var(--f-body); letter-spacing: .1em; text-transform: uppercase; background: var(--ochre); color: #fff; padding: 8px 12px; display: none; }
 body.editing .edit-badge { display: block; }
 body.editing [contenteditable="true"] { outline: 1px dashed rgba(43,80,230,.7); outline-offset: 4px; cursor: text; }
@@ -794,7 +798,7 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
                 <div><span>Jhos</span><small>Integrante</small></div>
             </div>
         </div>
-        <p class="place">Arequipa, Perú — 2026</p>
+        <p class="place">Arequipa, 2026</p>
     </div>
 </section>
 
@@ -819,7 +823,7 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
             </div>
             <div class="erp reveal" style="--i:7">
                 <p class="t">Sistema ERP</p>
-                <p>Las nuevas reglas de reposición se configuran dentro del sistema</p>
+                <p>Sistema de gestión de la empresa</p>
             </div>
         </div>
     </div>
@@ -844,9 +848,9 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
             </article>
         </div>
         <div class="links">
-            <div class="reveal" style="--i:6"><span class="from">Misión →</span><p>«El equipo ideal» solo es posible si el producto está en la tienda del cliente.</p></div>
-            <div class="reveal" style="--i:8"><span class="from">Visión →</span><p>Una red de 25 tiendas no crece con Excel sueltos y un reparto igual para todas.</p></div>
-            <div class="key reveal" style="--i:10"><p>Mejorar la reposición es condición para cumplir ambas.</p></div>
+            <div class="reveal" style="--i:6"><span class="from">Para la misión</span><p>El cliente encuentra «el equipo ideal» solo si el producto está en su tienda.</p></div>
+            <div class="reveal" style="--i:8"><span class="from">Para la visión</span><p>Una red de 25 tiendas necesita comprar y repartir según los datos de ventas.</p></div>
+            <div class="key reveal" style="--i:10"><p>Por eso elegimos mejorar la reposición.</p></div>
         </div>
     </div>
 </section>
@@ -856,12 +860,12 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
     <svg class="utp-mini" viewBox="0 0 140 31" aria-hidden="true"><use href="#utp-logo"/></svg>
     <header class="head">
         <p class="eyebrow reveal" style="--i:0">Situación problemática</p>
-        <h2 class="reveal" style="--i:1">Se compra tarde y se reparte por igual</h2>
+        <h2 class="reveal" style="--i:1">Compra reactiva y reparto igual</h2>
     </header>
     <div class="body">
         <div class="chips reveal" style="--i:2">
-            <p class="chip"><span class="badge sm"><svg aria-hidden="true"><use href="#ic-triangle-alert"/></svg></span><span class="tag">Causa</span>&nbsp;&nbsp;<span><b>Compra reactiva:</b> se compra cuando ya se agotó</span></p>
-            <p class="chip"><span class="badge sm"><svg aria-hidden="true"><use href="#ic-equal"/></svg></span><span class="tag">Causa</span>&nbsp;&nbsp;<span><b>Reparto uniforme:</b> lo mismo para todas las tiendas</span></p>
+            <p class="chip"><span class="badge sm"><svg aria-hidden="true"><use href="#ic-triangle-alert"/></svg></span><span class="tag">Causa</span>&nbsp;&nbsp;<span>Se compra cuando el producto <b>ya se agotó</b></span></p>
+            <p class="chip"><span class="badge sm"><svg aria-hidden="true"><use href="#ic-equal"/></svg></span><span class="tag">Causa</span>&nbsp;&nbsp;<span>Todas las tiendas reciben <b>la misma cantidad</b></span></p>
         </div>
 
         <!-- Escena: filas = tiendas. Y de cada fila: A=90, B=225, C=360 -->
@@ -921,9 +925,9 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
         </svg>
 
         <div class="effects">
-            <div class="effect reveal" style="--i:14"><span class="n">1</span><div><h3>Ventas perdidas</h3><p>Se agota donde sí se vende; el cliente compra en la competencia</p></div></div>
+            <div class="effect reveal" style="--i:14"><span class="n">1</span><div><h3>Ventas perdidas</h3><p>Faltan productos en las tiendas que más venden y el cliente compra en la competencia</p></div></div>
             <div class="effect reveal" style="--i:16"><span class="n">2</span><div><h3>Capital inmovilizado</h3><p>Mercadería acumulada en tiendas donde no rota</p></div></div>
-            <div class="effect reveal" style="--i:18"><span class="n">3</span><div><h3>Garantía vencida</h3><p>Tanto tiempo en stock que ya no se puede reclamar al proveedor</p></div></div>
+            <div class="effect reveal" style="--i:18"><span class="n">3</span><div><h3>Garantía vencida</h3><p>El producto pasa tanto tiempo guardado que ya no se puede reclamar la garantía al proveedor</p></div></div>
         </div>
     </div>
 </section>
@@ -990,14 +994,14 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
                     <path id="b5" d="M300 388 L380 250 H596" fill="none"/>
                     <path id="b6" d="M470 388 L550 250 H596" fill="none"/>
                     <g fill="#2b50e6">
-                        <circle class="tok" r="5"><animateMotion dur="3s" begin="3s;b1e.end+1s" id="b1e" fill="freeze"><mpath href="#b1"/></animateMotion><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.9;1" dur="3s" begin="3s;b1e.end+1s"/></circle>
-                        <circle class="tok" r="5"><animateMotion dur="3s" begin="3.6s;b3e.end+1s" id="b3e" fill="freeze"><mpath href="#b3"/></animateMotion><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.9;1" dur="3s" begin="3.6s;b3e.end+1s"/></circle>
-                        <circle class="tok" r="5"><animateMotion dur="3s" begin="4.2s;b5e.end+1s" id="b5e" fill="freeze"><mpath href="#b5"/></animateMotion><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.9;1" dur="3s" begin="4.2s;b5e.end+1s"/></circle>
+                        <circle class="tok" r="5" opacity="0"><animateMotion dur="3s" begin="3s;b1e.end+1s" id="b1e" fill="freeze"><mpath href="#b1"/></animateMotion><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.9;1" dur="3s" begin="3s;b1e.end+1s"/></circle>
+                        <circle class="tok" r="5" opacity="0"><animateMotion dur="3s" begin="3.6s;b3e.end+1s" id="b3e" fill="freeze"><mpath href="#b3"/></animateMotion><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.9;1" dur="3s" begin="3.6s;b3e.end+1s"/></circle>
+                        <circle class="tok" r="5" opacity="0"><animateMotion dur="3s" begin="4.2s;b5e.end+1s" id="b5e" fill="freeze"><mpath href="#b5"/></animateMotion><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.9;1" dur="3s" begin="4.2s;b5e.end+1s"/></circle>
                     </g>
                     <g fill="#8c9096">
-                        <circle class="tok" r="3.5"><animateMotion dur="3s" begin="3.3s;b2e.end+1.5s" id="b2e" fill="freeze"><mpath href="#b2"/></animateMotion><animate attributeName="opacity" values="0;.9;.9;0" keyTimes="0;.1;.9;1" dur="3s" begin="3.3s;b2e.end+1.5s"/></circle>
-                        <circle class="tok" r="3.5"><animateMotion dur="3s" begin="3.9s;b4e.end+1.5s" id="b4e" fill="freeze"><mpath href="#b4"/></animateMotion><animate attributeName="opacity" values="0;.9;.9;0" keyTimes="0;.1;.9;1" dur="3s" begin="3.9s;b4e.end+1.5s"/></circle>
-                        <circle class="tok" r="3.5"><animateMotion dur="3s" begin="4.5s;b6e.end+1.5s" id="b6e" fill="freeze"><mpath href="#b6"/></animateMotion><animate attributeName="opacity" values="0;.9;.9;0" keyTimes="0;.1;.9;1" dur="3s" begin="4.5s;b6e.end+1.5s"/></circle>
+                        <circle class="tok" r="3.5" opacity="0"><animateMotion dur="3s" begin="3.3s;b2e.end+1.5s" id="b2e" fill="freeze"><mpath href="#b2"/></animateMotion><animate attributeName="opacity" values="0;.9;.9;0" keyTimes="0;.1;.9;1" dur="3s" begin="3.3s;b2e.end+1.5s"/></circle>
+                        <circle class="tok" r="3.5" opacity="0"><animateMotion dur="3s" begin="3.9s;b4e.end+1.5s" id="b4e" fill="freeze"><mpath href="#b4"/></animateMotion><animate attributeName="opacity" values="0;.9;.9;0" keyTimes="0;.1;.9;1" dur="3s" begin="3.9s;b4e.end+1.5s"/></circle>
+                        <circle class="tok" r="3.5" opacity="0"><animateMotion dur="3s" begin="4.5s;b6e.end+1.5s" id="b6e" fill="freeze"><mpath href="#b6"/></animateMotion><animate attributeName="opacity" values="0;.9;.9;0" keyTimes="0;.1;.9;1" dur="3s" begin="4.5s;b6e.end+1.5s"/></circle>
                     </g>
                     <rect class="head-glow" x="593" y="199" width="146" height="102" rx="10" fill="none" stroke="#2b50e6" stroke-width="3">
                         <animate attributeName="stroke-opacity" values="1;.25;1" dur="2s" repeatCount="indefinite"/>
@@ -1005,12 +1009,12 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
                 </svg>
             </div>
             <div class="side reveal" style="--i:3">
-                <p class="tag">Las que más pesan</p>
+                <p class="tag">Causas principales</p>
                 <ul>
                     <li><b><i></i>Método</b><span>Compra al agotarse y reparto uniforme</span></li>
-                    <li><b><i></i>Medición</b><span>Sin ventas por tienda ni antigüedad del stock</span></li>
+                    <li><b><i></i>Medición</b><span>No se miden las ventas por tienda ni la antigüedad del stock</span></li>
                     <li><b><i></i>Materiales (datos)</b><span>Información en Excel por sucursal</span></li>
-                    <li class="muted"><b><i></i>Medio ambiente</b><span>No se controla, pero el proceso debe considerarlo</span></li>
+                    <li class="muted"><b><i></i>Medio ambiente</b><span>No depende de la empresa, pero se toma en cuenta</span></li>
                 </ul>
             </div>
         </div>
@@ -1018,23 +1022,23 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
 </section>
 
 <!-- ===================== 06 · AS IS vs TO BE ===================== -->
-<section class="slide content" data-n="06" aria-label="AS IS frente a TO BE">
+<section class="slide content" data-n="06" aria-label="AS IS y TO BE">
     <svg class="utp-mini" viewBox="0 0 140 31" aria-hidden="true"><use href="#utp-logo"/></svg>
     <header class="head">
         <p class="eyebrow reveal" style="--i:0">Análisis de brechas</p>
-        <h2 class="reveal" style="--i:1">AS IS frente a TO BE</h2>
+        <h2 class="reveal" style="--i:1">AS IS y TO BE</h2>
     </header>
     <div class="body">
         <div class="gap-table" id="gapTable">
             <div class="h"></div><div class="h as">AS IS · hoy</div><div class="h"></div><div class="h to">TO BE · propuesta</div>
             <div class="asp">Momento de compra</div><div class="as-c"><span class="st">Cuando el producto ya se agotó</span></div><div class="arr">→</div><div class="to-c">Cuando el stock llega al punto de reorden</div>
             <div class="asp">Base de la decisión</div><div class="as-c"><span class="st">Revisión de stock e intuición</span></div><div class="arr">→</div><div class="to-c">Reporte del ERP: ventas, stock y sugerido por tienda</div>
-            <div class="asp">Propuesta y aprobación</div><div class="as-c"><span class="st">Excel por sucursal y WhatsApp; revisión manual</span></div><div class="arr">→</div><div class="to-c">Requerimiento y aprobación en el ERP, con criterios</div>
+            <div class="asp">Propuesta y aprobación</div><div class="as-c"><span class="st">Excel por sucursal, WhatsApp y revisión manual</span></div><div class="arr">→</div><div class="to-c">Requerimiento y aprobación dentro del ERP</div>
             <div class="asp">Distribución</div><div class="as-c"><span class="st">Cantidades iguales para todas las tiendas</span></div><div class="arr">→</div><div class="to-c">Cantidades según las ventas de cada tienda</div>
-            <div class="asp">Antigüedad del stock</div><div class="as-c"><span class="st">No se controla; garantías de proveedor vencidas</span></div><div class="arr">→</div><div class="to-c">Alerta para transferir o promocionar a tiempo</div>
+            <div class="asp">Antigüedad del stock</div><div class="as-c"><span class="st">No se controla y se vencen garantías del proveedor</span></div><div class="arr">→</div><div class="to-c">Alerta para transferir o promocionar a tiempo</div>
             <div class="asp">Indicadores</div><div class="as-c"><span class="st">No se miden</span></div><div class="arr">→</div><div class="to-c">Quiebres, antigüedad y tiempo de reposición</div>
         </div>
-        <p class="gap-note reveal" style="--i:9">Las <b>7 acciones</b> de la propuesta cierran estas <b>6 brechas</b> <span class="go">→</span></p>
+        <p class="gap-note reveal" style="--i:9">Para cerrar estas <b>6 brechas</b> proponemos <b>7 acciones</b>.</p>
     </div>
 </section>
 
@@ -1043,7 +1047,7 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
     <svg class="utp-mini" viewBox="0 0 140 31" aria-hidden="true"><use href="#utp-logo"/></svg>
     <header class="head">
         <p class="eyebrow reveal" style="--i:0">Propuesta de mejora</p>
-        <h2 class="reveal" style="--i:1">Siete acciones y dos reglas de cálculo</h2>
+        <h2 class="reveal" style="--i:1">Acciones y reglas de cálculo</h2>
     </header>
     <div class="body">
         <div class="proposal">
@@ -1116,8 +1120,8 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
 <section class="slide content fig-slide" data-n="08" aria-label="Modelo de procesos">
     <svg class="utp-mini" viewBox="0 0 140 31" aria-hidden="true"><use href="#utp-logo"/></svg>
     <header class="head">
-        <p class="eyebrow reveal" style="--i:0">Modelado de procesos · BPMN</p>
-        <h2 class="reveal" style="--i:1">Del flujo reactivo al flujo por carriles</h2>
+        <p class="eyebrow reveal" style="--i:0">Modelado de procesos</p>
+        <h2 class="reveal" style="--i:1">Modelo BPMN: AS IS y TO BE</h2>
     </header>
     <div class="body">
         <div class="fig-layout">
@@ -1193,10 +1197,12 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
                     <path d="M176 234 H290 V318 H580 V402 H290 V318 H580 V402 V486 H290" fill="none" stroke="#2b50e6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".45" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1">
                         <animate attributeName="stroke-dashoffset" values="1;0;0" keyTimes="0;.85;1" dur="11s" begin="1.5s" repeatCount="indefinite"/>
                     </path>
-                    <circle class="tok" r="8" fill="#e2483d" opacity=".85">
+                    <circle class="tok" r="8" fill="#e2483d" opacity="0">
+                        <set attributeName="opacity" to=".85" begin="1s"/>
                         <animateMotion dur="5s" begin="1s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.8;1" calcMode="linear"><mpath href="#asisPath"/></animateMotion>
                     </circle>
-                    <circle class="tok" r="9" fill="#2b50e6" stroke="#fff" stroke-width="3">
+                    <circle class="tok" r="9" fill="#2b50e6" stroke="#fff" stroke-width="3" opacity="0">
+                        <set attributeName="opacity" to="1" begin="1.5s"/>
                         <animateMotion dur="11s" begin="1.5s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.85;1" calcMode="linear"><mpath href="#tobePath"/></animateMotion>
                     </circle>
                     <circle cx="290" cy="486" r="12" fill="none" stroke="#0f9d6c" stroke-width="4" opacity="0">
@@ -1206,13 +1212,13 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
                 </svg>
             </div>
             <div class="side reveal" style="--i:3">
-                <p class="tag">Cómo leer el modelo</p>
+                <p class="tag">Puntos del modelo</p>
                 <ul>
-                    <li><b>AS IS</b><span>Lineal y reactivo; termina en un reparto igual para todas las tiendas</span></li>
+                    <li><b>AS IS</b><span>Empieza cuando se detecta un producto agotado y termina en un reparto igual</span></li>
                     <li><b>4 carriles TO BE</b><span>Sistema (ERP) · Logística · Administración · Almacén de sucursal</span></li>
-                    <li><b>Inicio semanal</b><span>Arranca solo, sin esperar a que alguien note un faltante</span></li>
+                    <li><b>Inicio semanal</b><span>Cada semana el ERP calcula el sugerido por tienda</span></li>
                     <li><b>¿Administración aprueba?</b><span>Si rechaza, el requerimiento vuelve a logística para ajustarlo</span></li>
-                    <li><b>Fin</b><span>Cada tienda recibe lo que le corresponde según sus ventas</span></li>
+                    <li><b>Fin</b><span>Cada tienda recibe mercadería según sus ventas</span></li>
                 </ul>
             </div>
         </div>
@@ -1223,8 +1229,8 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
 <section class="slide content" data-n="09" aria-label="Plan PDCA">
     <svg class="utp-mini" viewBox="0 0 140 31" aria-hidden="true"><use href="#utp-logo"/></svg>
     <header class="head">
-        <p class="eyebrow reveal" style="--i:0">Mejora continua · Ciclo de Deming</p>
-        <h2 class="reveal" style="--i:1">Plan PDCA: probar en pequeño, luego extender</h2>
+        <p class="eyebrow reveal" style="--i:0">Mejora continua</p>
+        <h2 class="reveal" style="--i:1">Ciclo de Deming (PDCA)</h2>
     </header>
     <div class="body">
         <div class="pdca">
@@ -1288,7 +1294,7 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
             </div>
         </div>
         <div class="kpis-wrap">
-            <div class="block-label reveal" style="--i:6"><p class="tag">Indicadores</p><p class="aside">Metas numéricas: se fijan tras medir la línea base</p></div>
+            <div class="block-label reveal" style="--i:6"><p class="tag">Indicadores</p><p class="aside">Las metas se fijan después de medir la línea base</p></div>
             <div class="kpis">
                 <div class="kpi bad" style="--k:0"><span class="badge"><svg aria-hidden="true"><use href="#ic-package-x"/></svg></span><h3>Quiebres de stock por tienda</h3><p class="goal"><span class="down">↓</span>Reducir<small>respecto a la línea base</small></p></div>
                 <div class="kpi bad" style="--k:1"><span class="badge"><svg aria-hidden="true"><use href="#ic-hourglass"/></svg></span><h3>Mercadería antigua</h3><p class="goal"><span class="down">↓</span>Reducir<small>respecto a la línea base</small></p></div>
@@ -1309,10 +1315,10 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
     </header>
     <div class="body">
         <div class="concl">
-            <div class="cc reveal" style="--i:2"><span class="n">1</span><div><h3>Una reposición reactiva e informal</h3><p>Se compra al agotarse, con Excel y WhatsApp: depende de las personas, no del sistema.</p></div></div>
-            <div class="cc reveal" style="--i:3"><span class="n">2</span><div><h3>Repartir igual ignora la demanda</h3><p>Conviven faltantes y mercadería estancada; distribuir según ventas ataca ambos a la vez.</p></div></div>
-            <div class="cc reveal" style="--i:4"><span class="n">3</span><div><h3>Sin retroalimentación no hay corrección</h3><p>Los indicadores y el ciclo PDCA le dan al sistema la capacidad de medir y corregirse.</p></div></div>
-            <div class="cc reveal" style="--i:5"><span class="n">4</span><div><h3>El tiempo en stock cuesta doble</h3><p>El producto pierde valor y la garantía sigue corriendo; la alerta de antigüedad lo evita.</p></div></div>
+            <div class="cc reveal" style="--i:2"><span class="n">1</span><div><h3>La reposición es reactiva</h3><p>Se compra cuando el producto ya se agotó y la información está en Excel y WhatsApp.</p></div></div>
+            <div class="cc reveal" style="--i:3"><span class="n">2</span><div><h3>El reparto debe seguir las ventas</h3><p>Con el reparto igual, unas tiendas tienen faltantes y otras mercadería parada.</p></div></div>
+            <div class="cc reveal" style="--i:4"><span class="n">3</span><div><h3>Hay que medir para mejorar</h3><p>Hoy no hay indicadores. Con ellos y el ciclo PDCA se pueden detectar y corregir errores.</p></div></div>
+            <div class="cc reveal" style="--i:5"><span class="n">4</span><div><h3>Controlar la antigüedad del stock</h3><p>Mientras el producto está guardado pierde valor y su garantía sigue corriendo. La alerta de antigüedad ayuda a moverlo a tiempo.</p></div></div>
         </div>
 
         <!-- Escena de cierre: camiones que abastecen tiendas (bucle continuo) -->
@@ -1369,13 +1375,15 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
     <div class="fill" id="progFill"></div>
     <svg class="trk" id="progTruck" viewBox="0 0 96 52"><use href="#i-truck"/></svg>
 </div>
+<div class="anim-hud" id="animHud" role="status" aria-live="polite"></div>
 <div class="edit-badge" aria-live="polite">Modo edición · Esc para salir · Ctrl/⌘+S guarda una copia</div>
 
 <script>
 /* ===========================================
    CONTROLADOR DE LA PRESENTACIÓN
    Flechas / Espacio / RePág / AvPág / Inicio / Fin · rueda · deslizar
-   F = pantalla completa · E = modo edición · #n en la URL abre la diapositiva n
+   F = pantalla completa · E = modo edición · M = música · #n en la URL abre la diapositiva n
+   Animaciones de la diapositiva actual: P = pausa · R = repetir · Shift+←/→ = retroceder/adelantar 1 s · S = saltar al final
    =========================================== */
 (() => {
     const stage = document.getElementById('deckStage');
@@ -1384,6 +1392,9 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
     const truck = document.getElementById('progTruck');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let cur = 0, editing = false;
+    // Reloj de la diapositiva actual (ms desde que entró). Lo comparten contadores y controles.
+    let t0 = performance.now(), pausedAt = null;
+    const elapsed = () => (pausedAt ?? performance.now()) - t0;
     const SVGNS = 'http://www.w3.org/2000/svg';
 
     /* ---------- Gráficos de unidades (diapositiva 2): una figura = una unidad ---------- */
@@ -1425,18 +1436,20 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
     document.querySelectorAll('#gapTable > div').forEach((c, k) => c.style.setProperty('--r', Math.floor(k / 4) - 1));
 
     /* ---------- Contadores ---------- */
+    let countRun = 0;
     const countUp = (slide) => {
         if (reduced) return;
+        const run = ++countRun;
         slide.querySelectorAll('[data-count]').forEach(el => {
-            const target = +el.dataset.count, t0 = performance.now(), dur = target > 10 ? 1400 : 900;
+            const target = +el.dataset.count, dur = target > 10 ? 1400 : 900;
             const delay = el.closest('.kpi') ? 2400 : 300;
-            el.textContent = '0';
-            const tick = (t) => {
-                const p = Math.min(1, Math.max(0, (t - t0 - delay) / dur));
+            const tick = () => {
+                if (run !== countRun) { if (!el.closest('.slide.active')) el.textContent = target; return; }   // al salir de la diapositiva deja el valor final
+                const p = Math.min(1, Math.max(0, (elapsed() - delay) / dur));
                 el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
                 if (p < 1) requestAnimationFrame(tick);
             };
-            requestAnimationFrame(tick);
+            tick();
         });
     };
 
@@ -1451,7 +1464,7 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
                       ...half, [G4,1],[G4,1],[F4,1],[D4,1],[C4,4]];
         const bass = [48,48,48,48,53,48,50,43, 48,48,48,48,53,48,43,48];   // una raíz por compás
         const beat = 60 / 184;
-        let ctx = null, bus = null, playing = false, timer = 0;
+        let ctx = null, bus = null, playing = false, timer = 0, endAt = 0;
         const tone = (type, f, t, d, vol) => {
             const o = ctx.createOscillator(), g = ctx.createGain();
             o.type = type; o.frequency.value = f;
@@ -1484,15 +1497,70 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
             bass.forEach((n, bar) => [0, 2].forEach(b => tone('triangle', F(n - 12 + (b ? 12 : 0)), t0 + (bar * 4 + b) * beat, 2 * beat, .16)));
             for (let b = 0; b < 64; b++) bell(t0 + b * beat, noise);
             set(true);
-            timer = setTimeout(() => { bus = null; set(false); }, (t - ctx.currentTime + .3) * 1000);
+            endAt = t;
+            arm();
         };
+        const arm = () => { clearTimeout(timer); timer = setTimeout(() => { bus = null; set(false); }, (endAt - ctx.currentTime + .3) * 1000); };
         btn?.addEventListener('click', (e) => { e.stopPropagation(); playing ? stop() : play(); });
         return {
             toggle: () => (playing ? stop() : play()),
+            // P: congela la canción donde va y la retoma en el mismo compás
+            hold: (on) => {
+                if (!ctx || !playing) return;
+                if (on) { clearTimeout(timer); ctx.suspend(); } else { ctx.resume().then(arm); }
+            },
             // solo arranca sola si ya hubo una interacción (flechas, clic); al abrir el link directo espera al botón
             onSlide: (isLast) => (isLast ? (navigator.userActivation?.hasBeenActive && play()) : stop()),
         };
     })();
+
+    /* ---------- Controles de animación de la diapositiva actual ----------
+       CSS (transiciones .reveal y keyframes) con la Web Animations API; figuras SVG (SMIL) con su propio reloj.
+       Todas comparten el mismo origen: el momento en que entró la diapositiva. */
+    const hud = document.getElementById('animHud');
+    const smilCache = new Map();
+    const smilOf = (slide) => {
+        if (!smilCache.has(slide)) smilCache.set(slide, [...slide.querySelectorAll('svg')]
+            .filter(v => !v.parentElement.closest('svg') && v.querySelector('animate, animateMotion, animateTransform, set')));
+        return smilCache.get(slide);
+    };
+    let hudTimer = 0;
+    const say = (html, keep) => {
+        clearTimeout(hudTimer);
+        hud.innerHTML = html; hud.classList.add('on');
+        if (!keep) hudTimer = setTimeout(() => (pausedAt !== null ? say(PAUSE_MSG, true) : hud.classList.remove('on')), 1100);
+    };
+    const PAUSE_MSG = '⏸ Pausa <kbd>P</kbd> continúa';
+    const anim = {
+        get paused() { return pausedAt !== null; },
+        pause(on, quiet) {
+            if (reduced || on === this.paused) return;
+            const s = slides[cur];
+            if (on) pausedAt = performance.now(); else { t0 += performance.now() - pausedAt; pausedAt = null; }
+            s.getAnimations({ subtree: true }).forEach(a => {
+                if (on && a.playState === 'running') a.pause();
+                else if (!on && a.playState === 'paused') a.play();
+            });
+            smilOf(s).forEach(v => (on ? v.pauseAnimations() : v.unpauseAnimations()));
+            music.hold(on);
+            if (quiet) { clearTimeout(hudTimer); hud.classList.remove('on'); }
+            else on ? say(PAUSE_MSG, true) : say('▶ Continúa');
+        },
+        // Lleva toda la diapositiva al instante ms (desde que entró), manteniendo la pausa si la hay
+        seek(ms) {
+            if (reduced) return;
+            ms = Math.max(0, ms);
+            const s = slides[cur];
+            // reinicia transiciones y keyframes: quita el estado visible sin transición y lo vuelve a poner
+            s.classList.add('rewind'); s.classList.remove('active', 'visible'); void s.offsetWidth;
+            s.classList.remove('rewind'); void s.offsetWidth;
+            s.classList.add('active', 'visible');
+            s.getAnimations({ subtree: true }).forEach(a => { a.currentTime = ms; if (this.paused) a.pause(); });
+            smilOf(s).forEach(v => v.setCurrentTime(ms / 1000));
+            t0 = (pausedAt ?? performance.now()) - ms;
+            countUp(s);
+        },
+    };
 
     /* ---------- Nieve de la diapositiva final (copos generados, sin imágenes) ---------- */
     document.querySelectorAll('.snow').forEach(box => {
@@ -1510,7 +1578,9 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
     };
     const show = (i) => {
         const prev = cur;
-        cur = Math.max(0, Math.min(i, slides.length - 1));
+        const next = Math.max(0, Math.min(i, slides.length - 1));
+        if (next !== prev && anim.paused) anim.pause(false, true);
+        cur = next;
         slides.forEach((s, k) => {
             const on = k === cur;
             s.classList.toggle('active', on);
@@ -1518,7 +1588,11 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
             s.classList.toggle('past', k < cur);
             s.setAttribute('aria-hidden', String(!on));
         });
-        if (prev !== cur || !show.done) countUp(slides[cur]);
+        if (prev !== cur || !show.done) {
+            t0 = performance.now(); pausedAt = null;
+            if (!reduced) smilOf(slides[cur]).forEach(v => v.setCurrentTime(0));
+            countUp(slides[cur]);
+        }
         show.done = true;
         const p = cur / (slides.length - 1);
         fill.style.width = (p * 100) + '%';
@@ -1551,6 +1625,13 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveCopy(); return; }
         if (editing) { if (e.key === 'Escape') setEditing(false); if (e.target.isContentEditable) return; }
         if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+            e.preventDefault();
+            const back = e.key === 'ArrowLeft';
+            anim.seek(elapsed() + (back ? -1000 : 1000));
+            if (!reduced) say(back ? '⏪ 1 s atrás' : '⏩ 1 s adelante');
+            return;
+        }
         switch (e.key) {
             case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': e.preventDefault(); show(cur + 1); break;
             case 'ArrowLeft': case 'ArrowUp': case 'PageUp': e.preventDefault(); show(cur - 1); break;
@@ -1559,6 +1640,9 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
             case 'f': case 'F': document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); break;
             case 'e': case 'E': setEditing(!editing); break;
             case 'm': case 'M': music.toggle(); break;
+            case 'p': case 'P': anim.pause(!anim.paused); break;
+            case 'r': case 'R': anim.pause(false); anim.seek(0); if (!reduced) say('↺ Desde el inicio'); break;
+            case 's': case 'S': anim.seek(30000); if (!reduced) say('⏭ Animación completa'); break;
         }
     });
     let wheelLock = false;
