@@ -11,12 +11,9 @@ export default defineConfig({
   output: 'static',
   site: 'https://jhordie.me',
   compressHTML: true,
-  redirects: {
-    '/laboratorio-sql': '/tool/lab-sql',
-  },
   integrations: [
     react(),
-    sitemap({ filter: (page) => !/^\/(expo|tool|laboratorio-sql)(\/|$)/.test(new URL(page).pathname) }),
+    sitemap({ filter: (page) => !/^\/(expo|tool)(\/|$)/.test(new URL(page).pathname) }),
   ],
   adapter: vercel(),
   vite: {

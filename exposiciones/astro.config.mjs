@@ -6,9 +6,6 @@ export default defineConfig({
   publicDir: './exposiciones/public',
   outDir: './exposiciones/dist',
   cacheDir: './node_modules/.astro-expo',
-  redirects: {
-    '/laboratorio-sql': '/tool/lab-sql',
-  },
   vite: {
     plugins: [tailwindcss()],
   },
