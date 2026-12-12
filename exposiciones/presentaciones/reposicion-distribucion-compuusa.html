@@ -276,8 +276,8 @@ b, strong { font-weight: 600; }
 /* ===========================================
    03 · MISIÓN Y VISIÓN
    =========================================== */
-.mv { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; height: 390px; }
-.mv-card { padding: 40px 48px; }
+.mv { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; height: 690px; }
+.mv-card { padding: 56px 60px; }
 
 .mv-card blockquote { font: italic 400 35px/1.36 var(--f-display); color: var(--ink); }
 mark.hl { color: inherit; background: linear-gradient(transparent 60%, rgba(255,210,63,.55) 60%) no-repeat 0 0 / 100% 100%; }
@@ -366,13 +366,16 @@ mark.hl { color: inherit; background: linear-gradient(transparent 60%, rgba(255,
    06 · AS IS vs TO BE (filas que se transforman una a una)
    =========================================== */
 .gap-table { display: grid; grid-template-columns: 300px 1fr 70px 1fr; }
-.gap-table > div { display: flex; align-items: center; border-bottom: 1px solid var(--rule); min-height: 98px; padding: 0 8px; }
-.gap-table .h { min-height: 64px; border-bottom: 2px solid var(--ink); font: 600 21px/1 var(--f-body); letter-spacing: .14em; text-transform: uppercase; }
+.gap-table > div { display: flex; align-items: center; border-bottom: 1px solid var(--rule); min-height: 76px; padding: 0 8px; }
+.gap-table .h { min-height: 52px; border-bottom: 2px solid var(--ink); font: 600 21px/1 var(--f-body); letter-spacing: .14em; text-transform: uppercase; }
 .gap-table .h.as { color: var(--brick); }
 .gap-table .h.to { color: var(--green); }
 .gap-table .asp { font: 600 25px/1.25 var(--f-body); }
-.gap-table .as-c { font: 400 27px/1.32 var(--f-body); color: var(--ink-2); padding-left: 24px; background: linear-gradient(90deg, var(--brick-soft), transparent 70%); }
-.gap-table .to-c { font: 500 27px/1.32 var(--f-body); color: var(--ink); padding-left: 24px; background: linear-gradient(90deg, var(--green-soft), transparent 70%); }
+.gap-table .as-c { font: 400 25px/1.3 var(--f-body); color: var(--ink-2); padding-left: 24px; background: linear-gradient(90deg, var(--brick-soft), transparent 70%); }
+.gap-table .to-c { font: 500 25px/1.3 var(--f-body); color: var(--ink); padding-left: 24px; background: linear-gradient(90deg, var(--green-soft), transparent 70%); }
+/* Propuesta y aprobación: una sola acción, un solo recuadro */
+.gap-table .to-c.pair-a { border: 3px solid var(--ochre); border-bottom: 1px dashed var(--ochre); border-radius: 14px 14px 0 0; }
+.gap-table .to-c.pair-b { border: 3px solid var(--ochre); border-top: 0; border-radius: 0 0 14px 14px; }
 .gap-table .arr { justify-content: center; font-size: 34px; color: var(--ochre); }
 /* El AS IS queda tachado y el TO BE recibe un check: la brecha se cierra fila por fila */
 .gap-table .st { background: linear-gradient(rgba(156,61,46,.55), rgba(156,61,46,.55)) no-repeat 0 58% / 100% 2px; }
@@ -608,7 +611,7 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
 .cover h1 { font-size: 96px; line-height: 1; }
 .eyebrow, .tag, .cover-top .uni { font-stretch: 115%; }
 .cover-sub, .thanks { font-style: normal; font-weight: 500; }
-.mv-card blockquote { font-style: normal; font-weight: 400; font-size: 32px; }
+.mv-card blockquote { font-style: normal; font-weight: 400; font-size: 40px; line-height: 1.4; }
 .stat .num, .phase .L, .effect .n, .cc .n, .actions li::before { font-weight: 900; font-stretch: 112%; }
 .cc h3, .links .key p, .erp .t, .wheel .center .t { font-weight: 700; font-stretch: 108%; }
 .formula { font-style: normal; }
@@ -737,7 +740,7 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
         <p class="cover-sub reveal" style="--i:3">Análisis situacional y propuesta de mejora</p>
     </div>
 
-    <!-- Escena: el almacén de la sucursal abastece a sus tiendas (bucle continuo) -->
+    <!-- Escena: el almacén abastece a sus tiendas (bucle continuo) -->
     <svg class="cover-scene scene on-dark reveal" style="--i:3" viewBox="0 0 780 560" width="780" height="560" aria-hidden="true">
         <circle class="orbit" cx="390" cy="290" r="268"/>
         <circle cx="390" cy="290" r="60" fill="none" stroke="#ffd23f" stroke-width="2" opacity="0">
@@ -793,7 +796,7 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
             <p class="k">Integrantes</p>
             <div class="team">
                 <div><span>Jordie Roque Yauli</span><small>Coordinador</small></div>
-                <div><span>Fabricio</span><small>Integrante</small></div>
+                <div><span>Fabrizio Calderón Marca</span><small>Integrante</small></div>
                 <div><span>Jack</span><small>Integrante</small></div>
                 <div><span>Jhos</span><small>Integrante</small></div>
             </div>
@@ -812,9 +815,9 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
     <div class="body">
         <div class="stats">
             <!-- data-units genera el gráfico de unidades (una figura = una unidad real) -->
-            <div class="stat"><div class="units" data-units="store" data-n="25"></div><span class="num" data-count="25">25</span><span class="lbl">tiendas</span><span class="sub">organizadas por sucursales</span></div>
+            <div class="stat"><div class="units" data-units="store" data-n="20"></div><span class="num" data-count="20">20</span><span class="lbl">tiendas</span><span class="sub">repartidas en cinco ciudades</span></div>
             <div class="stat"><div class="units pins" data-units="pin" data-n="5"></div><span class="num" data-count="5">5</span><span class="lbl">ciudades</span><span class="sub">Lima · Arequipa · Cusco · Juliaca · Tacna</span></div>
-            <div class="stat"><div class="units" data-units="wh" data-n="1"></div><span class="num" data-count="1">1</span><span class="lbl">almacén por sucursal</span><span class="sub">distribuye a las tiendas de su zona</span></div>
+            <div class="stat"><div class="units" data-units="wh" data-n="3"></div><span class="num" data-count="3">3</span><span class="lbl">almacenes de distribución</span><span class="sub">Lima · Arequipa · Tacna; Cusco y Juliaca se abastecen desde cualquiera</span></div>
         </div>
         <div class="strip">
             <div class="cats reveal" style="--i:6">
@@ -833,7 +836,7 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
 <section class="slide content" data-n="03" aria-label="Misión y visión">
     <svg class="utp-mini" viewBox="0 0 140 31" aria-hidden="true"><use href="#utp-logo"/></svg>
     <header class="head">
-        <p class="eyebrow reveal" style="--i:0">Propuesta del grupo</p>
+        <p class="eyebrow reveal" style="--i:0">Compuusa</p>
         <h2 class="reveal" style="--i:1">Misión y visión</h2>
     </header>
     <div class="body">
@@ -846,11 +849,6 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
                 <div class="card-top"><span class="badge"><svg aria-hidden="true"><use href="#ic-eye"/></svg></span><p class="tag">Visión</p></div>
                 <blockquote>Ser la cadena líder del retail tecnológico en el Perú, llevando innovación a todo el país a través de <mark class="hl" style="--d:2s">nuestra red de tiendas</mark> y nuestros canales digitales.</blockquote>
             </article>
-        </div>
-        <div class="links">
-            <div class="reveal" style="--i:6"><span class="from">Para la misión</span><p>El cliente encuentra «el equipo ideal» solo si el producto está en su tienda.</p></div>
-            <div class="reveal" style="--i:8"><span class="from">Para la visión</span><p>Una red de 25 tiendas necesita comprar y repartir según los datos de ventas.</p></div>
-            <div class="key reveal" style="--i:10"><p>Por eso elegimos mejorar la reposición.</p></div>
         </div>
     </div>
 </section>
@@ -1033,12 +1031,14 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
             <div class="h"></div><div class="h as">AS IS · hoy</div><div class="h"></div><div class="h to">TO BE · propuesta</div>
             <div class="asp">Momento de compra</div><div class="as-c"><span class="st">Cuando el producto ya se agotó</span></div><div class="arr">→</div><div class="to-c">Cuando el stock llega al punto de reorden</div>
             <div class="asp">Base de la decisión</div><div class="as-c"><span class="st">Revisión de stock e intuición</span></div><div class="arr">→</div><div class="to-c">Reporte del ERP: ventas, stock y sugerido por tienda</div>
-            <div class="asp">Propuesta y aprobación</div><div class="as-c"><span class="st">Excel por sucursal, WhatsApp y revisión manual</span></div><div class="arr">→</div><div class="to-c">Requerimiento y aprobación dentro del ERP</div>
+            <div class="asp">Propuesta de compra</div><div class="as-c"><span class="st">Excel por sucursal y consultas por WhatsApp</span></div><div class="arr">→</div><div class="to-c pair-a">Requerimiento registrado en el ERP</div>
+            <div class="asp">Aprobación</div><div class="as-c"><span class="st">Revisión manual de cada Excel</span></div><div class="arr">→</div><div class="to-c pair-b">Aprobación en el ERP con criterios definidos</div>
             <div class="asp">Distribución</div><div class="as-c"><span class="st">Cantidades iguales para todas las tiendas</span></div><div class="arr">→</div><div class="to-c">Cantidades según las ventas de cada tienda</div>
             <div class="asp">Antigüedad del stock</div><div class="as-c"><span class="st">No se controla y se vencen garantías del proveedor</span></div><div class="arr">→</div><div class="to-c">Alerta para transferir o promocionar a tiempo</div>
+            <div class="asp">Frecuencia</div><div class="as-c"><span class="st">Cuando alguien nota el faltante</span></div><div class="arr">→</div><div class="to-c">Calendario semanal</div>
             <div class="asp">Indicadores</div><div class="as-c"><span class="st">No se miden</span></div><div class="arr">→</div><div class="to-c">Quiebres, antigüedad y tiempo de reposición</div>
         </div>
-        <p class="gap-note reveal" style="--i:9">Para cerrar estas <b>6 brechas</b> proponemos <b>7 acciones</b>.</p>
+        <p class="gap-note reveal" style="--i:9">Las <b>7 acciones</b> cierran las <b>8 brechas</b>.</p>
     </div>
 </section>
 
@@ -1083,7 +1083,7 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
                     <div>
                         <div class="card-top"><span class="badge sm"><svg aria-hidden="true"><use href="#ic-split"/></svg></span><p class="tag">Cuánto enviar a cada tienda</p></div>
                         <h3>Distribución proporcional</h3>
-                        <p class="formula">Unidades para la tienda <i>i</i> <span class="op">=</span><br>Unidades disponibles <span class="op">×</span><span class="frac"><span>Ventas de la tienda <i>i</i></span><span>Ventas de toda la sucursal</span></span></p>
+                        <p class="formula">Unidades para la tienda <i>i</i> <span class="op">=</span><br>Unidades disponibles <span class="op">×</span><span class="frac"><span>Ventas de la tienda <i>i</i></span><span>Ventas de todas las tiendas que abastece el almacén</span></span></p>
                     </div>
                     <!-- Simulación: cada tienda recibe cajas en proporción a lo que vende (ilustrativo, sin cifras) -->
                     <svg class="sim on-light" viewBox="0 0 270 250" width="270" height="250" aria-hidden="true">
@@ -1156,7 +1156,7 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
 <text x="36" y="322" font-size="13" font-weight="600" text-anchor="start" fill="#1f2328">Logística</text>
 <text x="36" y="406" font-size="13" font-weight="600" text-anchor="start" fill="#1f2328">Administración</text>
 <text x="36" y="482" font-size="13" font-weight="600" text-anchor="start" fill="#1f2328">Almacén de</text>
-<text x="36" y="498" font-size="13" font-weight="600" text-anchor="start" fill="#1f2328">sucursal</text>
+<text x="36" y="498" font-size="13" font-weight="600" text-anchor="start" fill="#1f2328">distribución</text>
 <path d="M188 234H222" fill="none" stroke="#8c9096" stroke-width="1.25" marker-end="url(#arrow)"/>
 <path d="M290 260V292" fill="none" stroke="#8c9096" stroke-width="1.25" marker-end="url(#arrow)"/>
 <path d="M358 318H382" fill="none" stroke="#8c9096" stroke-width="1.25" marker-end="url(#arrow)"/>
@@ -1215,7 +1215,7 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
                 <p class="tag">Puntos del modelo</p>
                 <ul>
                     <li><b>AS IS</b><span>Empieza cuando se detecta un producto agotado y termina en un reparto igual</span></li>
-                    <li><b>4 carriles TO BE</b><span>Sistema (ERP) · Logística · Administración · Almacén de sucursal</span></li>
+                    <li><b>4 carriles TO BE</b><span>Sistema (ERP) · Logística · Administración · Almacén de distribución</span></li>
                     <li><b>Inicio semanal</b><span>Cada semana el ERP calcula el sugerido por tienda</span></li>
                     <li><b>¿Administración aprueba?</b><span>Si rechaza, el requerimiento vuelve a logística para ajustarlo</span></li>
                     <li><b>Fin</b><span>Cada tienda recibe mercadería según sus ventas</span></li>
@@ -1237,7 +1237,7 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
             <div class="phase ph-p reveal" style="--i:2"><span class="L">P</span><div><h3>Planificar</h3><ul><li>Medir la línea base</li><li>Definir punto de reorden, regla de distribución y metas</li></ul></div></div>
             <div class="phase ph-d reveal" style="--i:3"><span class="L">D</span><div><h3>Hacer</h3><ul><li>Configurar reporte y alerta en el ERP</li><li>Capacitar y aplicar con revisión semanal</li></ul></div></div>
             <div class="phase ph-c reveal" style="--i:4"><span class="L">C</span><div><h3>Verificar</h3><ul><li>Comparar los indicadores con la línea base, tienda por tienda</li></ul></div></div>
-            <div class="phase ph-a reveal" style="--i:5"><span class="L">A</span><div><h3>Actuar</h3><ul><li>Ajustar y estandarizar en el ERP</li><li>Extender por etapas hasta las 25 tiendas</li></ul></div></div>
+            <div class="phase ph-a reveal" style="--i:5"><span class="L">A</span><div><h3>Actuar</h3><ul><li>Ajustar y estandarizar en el ERP</li><li>Extender por etapas hasta las 20 tiendas</li></ul></div></div>
             <div class="wheel reveal" style="--i:2">
                 <svg viewBox="0 0 500 500" width="500" height="500" aria-hidden="true">
                     <path class="arc" d="M50 250 A200 200 0 0 1 250 50" stroke="#2b50e6" style="--pd:0s"/>
@@ -1294,13 +1294,13 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
             </div>
         </div>
         <div class="kpis-wrap">
-            <div class="block-label reveal" style="--i:6"><p class="tag">Indicadores</p><p class="aside">Las metas se fijan después de medir la línea base</p></div>
+            <div class="block-label reveal" style="--i:6"><p class="tag">Indicadores</p><p class="aside">Metas del piloto frente a la línea base</p></div>
             <div class="kpis">
-                <div class="kpi bad" style="--k:0"><span class="badge"><svg aria-hidden="true"><use href="#ic-package-x"/></svg></span><h3>Quiebres de stock por tienda</h3><p class="goal"><span class="down">↓</span>Reducir<small>respecto a la línea base</small></p></div>
-                <div class="kpi bad" style="--k:1"><span class="badge"><svg aria-hidden="true"><use href="#ic-hourglass"/></svg></span><h3>Mercadería antigua</h3><p class="goal"><span class="down">↓</span>Reducir<small>respecto a la línea base</small></p></div>
+                <div class="kpi bad" style="--k:0"><span class="badge"><svg aria-hidden="true"><use href="#ic-package-x"/></svg></span><h3>Quiebres de stock por tienda</h3><p class="goal"><span class="down">↓</span><span data-count="20">20</span>%<small>respecto a la línea base</small></p></div>
+                <div class="kpi bad" style="--k:1"><span class="badge"><svg aria-hidden="true"><use href="#ic-hourglass"/></svg></span><h3>Mercadería antigua</h3><p class="goal"><span class="down">↓</span><span data-count="15">15</span>%<small>respecto a la línea base</small></p></div>
                 <div class="kpi" style="--k:2"><span class="badge"><svg aria-hidden="true"><use href="#ic-split"/></svg></span><h3>Distribución según ventas</h3><p class="goal"><span data-count="100">100</span>%<small>de los envíos</small></p></div>
                 <div class="kpi" style="--k:3"><span class="badge"><svg aria-hidden="true"><use href="#ic-file-check"/></svg></span><h3>Requerimientos formales</h3><p class="goal"><span data-count="100">100</span>%<small>de las compras</small></p></div>
-                <div class="kpi ok" style="--k:4"><span class="badge"><svg aria-hidden="true"><use href="#ic-timer"/></svg></span><h3>Tiempo de reposición</h3><p class="goal"><span class="down">↓</span>Reducir<small>respecto a la línea base</small></p></div>
+                <div class="kpi ok" style="--k:4"><span class="badge"><svg aria-hidden="true"><use href="#ic-timer"/></svg></span><h3>Tiempo de reposición</h3><p class="goal"><span class="down">↓</span><span data-count="25">25</span>%<small>respecto a la línea base</small></p></div>
             </div>
         </div>
     </div>
@@ -1398,11 +1398,11 @@ h2, .cover h1 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
     const SVGNS = 'http://www.w3.org/2000/svg';
 
     /* ---------- Gráficos de unidades (diapositiva 2): una figura = una unidad ---------- */
-    const glyph = { store: ['i-store', 34, 28], person: ['i-person', 14, 27], pin: ['i-pin', 40, 52], wh: ['i-wh', 170, 119] };
+    const glyph = { store: ['i-store', 34, 28], person: ['i-person', 14, 27], pin: ['i-pin', 40, 52], wh: ['i-wh', 130, 91] };
     document.querySelectorAll('[data-units]').forEach(box => {
         const [id, w, h] = glyph[box.dataset.units];
         const n = +box.dataset.n;
-        const step = { store: .035, person: .014, pin: .14, wh: 0 }[box.dataset.units];
+        const step = { store: .035, person: .014, pin: .14, wh: .15 }[box.dataset.units];
         box.classList.add('on-light');
         for (let k = 0; k < n; k++) {
             const s = document.createElementNS(SVGNS, 'svg');
